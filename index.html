@@ -7,7 +7,7 @@
 <title>Fate Servants DB</title>
 <link rel="manifest" href="manifest.json" />
 <style>
-  /* ---------- Базовые переменные и тёмная тема по умолчанию ---------- */
+  /* ---------- Базовые переменные ---------- */
   :root {
     --bg: #0f1115;
     --surface: #171a21;
@@ -15,62 +15,46 @@
     --border: #2a2f3a;
     --text: #e6e8ee;
     --muted: #9aa3b2;
-    --accent: #c9a227;       /* "золото" Fate (настраивается) */
-    --accent-2: #7c5cff;     /* классовые навыки (настраивается) */
+    --accent: #c9a227;
+    --accent-2: #7c5cff;
     --danger: #e05252;
-    --ok: #3fbf7f;           /* личные навыки (настраивается) */
+    --ok: #3fbf7f;
     --radius: 14px;
     --shadow: 0 4px 14px rgba(0,0,0,.35);
     --tap: 44px;
     font-size: 16px;
   }
   :root.light {
-    --bg: #f5f6f8;
-    --surface: #ffffff;
-    --surface-2: #eef0f4;
-    --border: #d6dae1;
-    --text: #1a1d23;
-    --muted: #5b6472;
+    --bg: #f5f6f8; --surface: #ffffff; --surface-2: #eef0f4;
+    --border: #d6dae1; --text: #1a1d23; --muted: #5b6472;
     --shadow: 0 4px 14px rgba(0,0,0,.08);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; }
   body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex; flex-direction: column; overflow: hidden;
   }
 
   /* ---------- Топбар ---------- */
   header.topbar {
     display: flex; align-items: center; gap: 8px;
     padding: 10px 12px calc(10px + env(safe-area-inset-top, 0)) 12px;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    flex: 0 0 auto;
-    z-index: 10;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    flex: 0 0 auto; z-index: 10;
   }
   header.topbar h1 {
-    font-size: 1.05rem; margin: 0; font-weight: 700; letter-spacing: .3px;
+    font-size: 1.05rem; margin: 0; font-weight: 700;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   header.topbar .spacer { flex: 1; }
 
   /* ---------- Кнопки ---------- */
   button, .btn {
-    min-height: var(--tap);
-    padding: 0 14px;
-    border-radius: var(--radius);
-    border: 1px solid var(--border);
-    background: var(--surface-2);
-    color: var(--text);
-    font-size: .95rem;
-    font-weight: 600;
-    cursor: pointer;
+    min-height: var(--tap); padding: 0 14px; border-radius: var(--radius);
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    font-size: .95rem; font-weight: 600; cursor: pointer;
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     transition: transform .05s ease, background .15s ease, border-color .15s;
   }
@@ -80,25 +64,15 @@
   .btn-ghost   { background: transparent; }
   .btn-icon    { width: var(--tap); padding: 0; font-size: 1.4rem; }
   .fab {
-    position: fixed;
-    right: 16px;
-    bottom: calc(16px + env(safe-area-inset-bottom, 0));
-    width: 60px; height: 60px;
-    border-radius: 50%;
-    background: var(--accent);
-    color: #1a1405;
-    font-size: 2rem; font-weight: 700;
-    border: none;
-    box-shadow: var(--shadow);
-    z-index: 50;
-    display: flex; align-items: center; justify-content: center;
+    position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0));
+    width: 60px; height: 60px; border-radius: 50%; background: var(--accent); color: #1a1405;
+    font-size: 2rem; font-weight: 700; border: none; box-shadow: var(--shadow);
+    z-index: 50; display: flex; align-items: center; justify-content: center;
   }
 
-  /* ---------- Контейнер экранов ---------- */
+  /* ---------- Основной контейнер ---------- */
   main {
-    flex: 1 1 auto;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
+    flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch;
     padding: 12px 12px calc(90px + env(safe-area-inset-bottom, 0));
     display: flex; flex-direction: column; gap: 12px;
   }
@@ -113,16 +87,10 @@
 
   /* ---------- Поля ввода ---------- */
   input[type=text], input[type=search], textarea, select {
-    width: 100%;
-    min-height: var(--tap);
-    padding: 10px 12px;
-    background: var(--surface-2);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    font-size: 1rem;
-    font-family: inherit;
-    outline: none;
+    width: 100%; min-height: var(--tap); padding: 10px 12px;
+    background: var(--surface-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    font-size: 1rem; font-family: inherit; outline: none;
   }
   textarea { min-height: 100px; resize: vertical; line-height: 1.4; }
   input:focus, textarea:focus, select:focus { border-color: var(--accent-2); }
@@ -132,23 +100,15 @@
   /* ---------- Карточки слуг ---------- */
   .list { display: flex; flex-direction: column; gap: 10px; }
   .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 12px 14px;
-    display: flex; gap: 12px; align-items: center;
-    cursor: pointer;
-    box-shadow: var(--shadow);
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px 14px; display: flex; gap: 12px; align-items: center;
+    cursor: pointer; box-shadow: var(--shadow);
   }
   .card:active { transform: scale(.99); }
   .badge {
     display: inline-flex; align-items: center; justify-content: center;
-    padding: 6px 10px;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    font-size: .75rem; font-weight: 700;
-    white-space: nowrap;
+    padding: 6px 10px; background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 999px; font-size: .75rem; font-weight: 700; white-space: nowrap;
   }
   .badge.class { background: rgba(201,162,39,.15); border-color: var(--accent); color: var(--accent); }
   .badge.kind-class { background: rgba(124,92,255,.18); border-color: var(--accent-2); color: var(--accent-2); }
@@ -158,7 +118,9 @@
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
     display: flex; align-items: center; justify-content: center;
     font-weight: 800; color: #111; font-size: 1.1rem; flex: 0 0 auto;
+    overflow: hidden;
   }
+  .card .avatar img { width: 100%; height: 100%; object-fit: cover; }
   .card .meta { flex: 1; min-width: 0; }
   .card .meta h3 { margin: 0 0 4px; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .card .meta .sub { color: var(--muted); font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -167,7 +129,7 @@
   /* ---------- Детали слуги ---------- */
   .detail-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
   .detail-section h3 { margin: 0 0 10px; font-size: .85rem; text-transform: uppercase; letter-spacing: .8px; color: var(--accent); }
-  .detail-section p { margin: 0 0 10px; line-height: 1.5; white-space: pre-wrap; }
+  .detail-section p { margin: 0 0 10px; line-height: 1.6; white-space: pre-wrap; }
   .detail-section p:last-child { margin-bottom: 0; }
   .kv { display: flex; gap: 8px; margin-bottom: 8px; font-size: .9rem; }
   .kv b { color: var(--muted); font-weight: 600; min-width: 90px; }
@@ -184,7 +146,7 @@
   .detail-actions { display: flex; gap: 8px; }
   .detail-actions .btn { flex: 1; }
 
-  /* ---------- Аккордеон (сворачиваемые секции) ---------- */
+  /* ---------- Аккордеон ---------- */
   .accordion { padding: 0 !important; overflow: hidden; }
   .accordion summary {
     padding: 14px; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
@@ -198,21 +160,16 @@
   }
   .accordion[open] summary::after { transform: rotate(180deg); }
   .accordion summary h3 { margin: 0; }
-  .accordion-content {
-    padding: 0 14px 14px 14px; border-top: 1px solid var(--border);
-    margin-top: 0; padding-top: 10px;
-  }
-  .accordion-content p { margin: 0; line-height: 1.5; white-space: pre-wrap; }
+  .accordion-content { padding: 0 14px 14px 14px; border-top: 1px solid var(--border); padding-top: 10px; }
+
+  /* Картинки внешности */
+  .art-grid { display: flex; flex-direction: column; gap: 10px; }
+  .art-grid img { width: 100%; border-radius: 8px; border: 1px solid var(--border); cursor: pointer; }
 
   /* ---------- Форма ---------- */
   form { display: flex; flex-direction: column; gap: 14px; }
-  fieldset {
-    border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 14px; margin: 0; background: var(--surface);
-  }
-  legend {
-    padding: 0 6px; font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; color: var(--accent);
-  }
+  fieldset { border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin: 0; background: var(--surface); }
+  legend { padding: 0 6px; font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; color: var(--accent); }
   .form-row { display: flex; gap: 8px; flex-wrap: wrap; }
   .form-row > * { flex: 1 1 160px; min-width: 0; }
   .param-row { display: flex; gap: 8px; align-items: flex-end; }
@@ -220,20 +177,11 @@
   .param-row .toggle { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: .7rem; color: var(--muted); }
   .switch { position: relative; width: 44px; height: 26px; }
   .switch input { opacity: 0; width: 0; height: 0; }
-  .switch .slider {
-    position: absolute; inset: 0; background: var(--surface-2);
-    border: 1px solid var(--border); border-radius: 999px; transition: .2s;
-  }
-  .switch .slider::before {
-    content: ""; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px;
-    background: var(--muted); border-radius: 50%; transition: .2s;
-  }
+  .switch .slider { position: absolute; inset: 0; background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; transition: .2s; }
+  .switch .slider::before { content: ""; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; background: var(--muted); border-radius: 50%; transition: .2s; }
   .switch input:checked + .slider { background: var(--accent-2); border-color: var(--accent-2); }
   .switch input:checked + .slider::before { transform: translateX(18px); background: #fff; }
-  .dyn-item {
-    border: 1px solid var(--border); border-radius: 12px; padding: 10px;
-    display: flex; flex-direction: column; gap: 8px; background: var(--surface-2);
-  }
+  .dyn-item { border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; background: var(--surface-2); }
   .dyn-item .head { display: flex; gap: 8px; align-items: center; }
   .dyn-item .head .spacer { flex: 1; }
   .form-actions { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -241,19 +189,23 @@
   .hint { font-size: .75rem; color: var(--muted); }
   .hidden { display: none !important; }
 
+  /* Загрузка картинок */
+  .img-upload-box { display: flex; flex-direction: column; gap: 8px; }
+  .img-preview { width: 100%; max-height: 200px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); display: none; }
+  .img-preview.show { display: block; }
+
   /* ---------- Модалки и тосты ---------- */
   #toast {
     position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom,0));
-    transform: translateX(-50%) translateY(20px);
-    background: var(--surface-2); border: 1px solid var(--border);
-    color: var(--text); padding: 10px 16px; border-radius: 999px;
-    font-size: .85rem; opacity: 0; pointer-events: none; transition: .25s; z-index: 100;
-    box-shadow: var(--shadow); max-width: 90vw; text-align: center;
+    transform: translateX(-50%) translateY(20px); background: var(--surface-2);
+    border: 1px solid var(--border); color: var(--text); padding: 10px 16px;
+    border-radius: 999px; font-size: .85rem; opacity: 0; pointer-events: none;
+    transition: .25s; z-index: 100; box-shadow: var(--shadow); max-width: 90vw; text-align: center;
   }
   #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-  #modal, #classModal, #colorModal {
-    position: fixed; inset: 0; background: rgba(0,0,0,.6);
+  #modal, #classModal, #colorModal, #skillTemplatesModal, #lightboxModal {
+    position: fixed; inset: 0; background: rgba(0,0,0,.8);
     display: none; align-items: center; justify-content: center; z-index: 200; padding: 20px;
   }
   .box {
@@ -265,12 +217,27 @@
   .box .actions { display: flex; gap: 8px; }
   .box .actions .btn { flex: 1; }
 
+  #lightboxModal { background: rgba(0,0,0,.9); cursor: zoom-out; z-index: 400; }
+  #lightboxModal img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+  /* Шаблоны навыков */
+  .template-item {
+    border: 1px solid var(--border); border-radius: 8px; padding: 10px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    background: var(--surface-2);
+  }
+  .template-item .info { flex: 1; min-width: 0; }
+  .template-item .info b { display: block; margin-bottom: 4px; }
+  .template-item .info span { font-size: 0.8rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
   /* ---------- Десктоп ---------- */
   @media (min-width: 720px) {
     main { padding: 20px 24px 100px; max-width: 900px; margin: 0 auto; width: 100%; }
     .list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     .form-row > * { flex: 1 1 200px; }
     .fab { right: calc(50% - 430px); }
+    .art-grid { flex-direction: row; }
+    .art-grid img { width: 50%; }
   }
   @media (min-width: 1100px) {
     .list { grid-template-columns: repeat(3, 1fr); }
@@ -287,7 +254,6 @@
 </header>
 
 <main>
-  <!-- ===================== ГЛАВНЫЙ ЭКРАН ===================== -->
   <section class="screen active" id="screen-list">
     <div class="searchbar">
       <input type="search" id="searchInput" placeholder="Поиск: имя, теги, навык, NP…" autocomplete="off" inputmode="search" />
@@ -298,9 +264,7 @@
       <select id="filterTag"><option value="">Все теги</option></select>
     </div>
     <div class="list" id="servantList"></div>
-    <div class="empty hidden" id="emptyState">
-      База пуста. Нажмите «+», чтобы добавить первого слугу.
-    </div>
+    <div class="empty hidden" id="emptyState">База пуста. Нажмите «+», чтобы добавить первого слугу.</div>
     <div class="form-actions" style="margin-top: 10px;">
       <button class="btn btn-ghost" id="topExport">⤓ Экспорт JSON</button>
       <button class="btn btn-ghost" id="topImport">⤒ Импорт JSON</button>
@@ -308,10 +272,7 @@
     <input type="file" id="topImportFile" accept="application/json,.json" class="hidden" />
   </section>
 
-  <!-- ===================== ЭКРАН ДЕТАЛЕЙ ===================== -->
   <section class="screen" id="screen-detail"></section>
-
-  <!-- ===================== ЭКРАН ФОРМЫ ===================== -->
   <section class="screen" id="screen-form"></section>
 </main>
 
@@ -334,8 +295,6 @@
   <div class="box">
     <h3 id="classModalTitle" style="margin: 0; color: var(--accent); font-size: 1.1rem;">Класс</h3>
     <div id="classModalDesc" style="line-height: 1.5; white-space: pre-wrap; font-size: 0.95rem;"></div>
-    
-    <!-- Поле для редактирования описания (показываем только для кастомных классов) -->
     <div id="classModalEditWrap" class="hidden" style="display: flex; flex-direction: column; gap: 6px;">
       <label class="field">
         <span>Описание этого класса (сохраняется в браузере)</span>
@@ -343,7 +302,6 @@
       </label>
       <button class="btn btn-ghost" id="classModalSave" style="align-self: flex-end;">Сохранить описание</button>
     </div>
-    
     <button class="btn btn-primary" id="classModalClose">Закрыть</button>
   </div>
 </div>
@@ -352,61 +310,60 @@
 <div id="colorModal">
   <div class="box">
     <h3 style="margin: 0; color: var(--accent);">Настройка цветов</h3>
-    
     <div style="display: flex; flex-direction: column; gap: 8px;">
       <div style="font-size: 0.85rem; color: var(--muted); font-weight: 600;">Главный акцент (заголовки, рамки)</div>
       <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
         <input type="color" id="colorAccent" value="#c9a227" style="width: 40px; height: 40px; padding: 0; border: none; background: transparent; cursor: pointer; border-radius: 8px; overflow: hidden;">
-        <button class="btn btn-ghost btn-sm" data-target="--accent" data-color="#c9a227" style="padding: 4px 8px; min-height: 32px; font-size: 0.8rem;">Золото</button>
-        <button class="btn btn-ghost btn-sm" data-target="--accent" data-color="#4da6ff" style="padding: 4px 8px; min-height: 32px; font-size: 0.8rem;">Синий</button>
-        <button class="btn btn-ghost btn-sm" data-target="--accent" data-color="#e05252" style="padding: 4px 8px; min-height: 32px; font-size: 0.8rem;">Красный</button>
       </div>
     </div>
-
     <div style="display: flex; flex-direction: column; gap: 8px;">
       <div style="font-size: 0.85rem; color: var(--muted); font-weight: 600;">Классовые навыки</div>
       <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
         <input type="color" id="colorClassSkill" value="#7c5cff" style="width: 40px; height: 40px; padding: 0; border: none; background: transparent; cursor: pointer; border-radius: 8px; overflow: hidden;">
-        <button class="btn btn-ghost btn-sm" data-target="--accent-2" data-color="#7c5cff" style="padding: 4px 8px; min-height: 32px; font-size: 0.8rem;">Фиолет</button>
-        <button class="btn btn-ghost btn-sm" data-target="--accent-2" data-color="#e0a800" style="padding: 4px 8px; min-height: 32px; font-size: 0.8rem;">Золото</button>
       </div>
     </div>
-
     <div style="display: flex; flex-direction: column; gap: 8px;">
       <div style="font-size: 0.85rem; color: var(--muted); font-weight: 600;">Личные навыки</div>
       <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
         <input type="color" id="colorPersonalSkill" value="#3fbf7f" style="width: 40px; height: 40px; padding: 0; border: none; background: transparent; cursor: pointer; border-radius: 8px; overflow: hidden;">
-        <button class="btn btn-ghost btn-sm" data-target="--ok" data-color="#3fbf7f" style="padding: 4px 8px; min-height: 32px; font-size: 0.8rem;">Зеленый</button>
-        <button class="btn btn-ghost btn-sm" data-target="--ok" data-color="#00bcd4" style="padding: 4px 8px; min-height: 32px; font-size: 0.8rem;">Бирюза</button>
       </div>
     </div>
-
     <button class="btn btn-primary" id="colorModalClose" style="margin-top: 10px;">Закрыть</button>
   </div>
 </div>
 
+<!-- Модалка шаблонов навыков -->
+<div id="skillTemplatesModal">
+  <div class="box">
+    <h3 style="margin: 0; color: var(--accent);">📚 Мои шаблоны навыков</h3>
+    <div id="templatesList" style="display: flex; flex-direction: column; gap: 8px; max-height: 50vh; overflow-y: auto;"></div>
+    <div style="display: flex; gap: 8px; margin-top: 10px;">
+      <button class="btn btn-ghost" id="saveCurrentSkillTemplate" style="flex: 1;">+ Сохранить текущий</button>
+      <button class="btn btn-primary" id="skillTemplatesClose" style="flex: 1;">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- Лайтбокс для картинок -->
+<div id="lightboxModal"><img id="lightboxImg" src="" alt="Просмотр" /></div>
+
 <script>
 /* ============================================================================
-   Fate Servants DB — одностраничное PWA без фреймворков.
+   Fate Servants DB — PWA V3 (Арты, Шаблоны навыков, Умные подсказки)
    ========================================================================== */
 
-/* -------------------------- Константы -------------------------- */
 const DB_NAME = 'fate_servants_db';
 const DB_VERSION = 1;
 const STORE = 'servants';
 const DRAFT_KEY = 'fate_servant_draft';
+const TEMPLATES_KEY = 'fate_skill_templates';
 const STANDARD_CLASSES = ['Сейбер', 'Арчер', 'Лансер', 'Райдер', 'Кастер', 'Ассасин', 'Берсеркер'];
 const EXTRA_CLASS_LABEL = 'Экстра-класс';
 const PARAM_KEYS = [
-  ['strength', 'Сила'],
-  ['endurance', 'Выносливость'],
-  ['agility', 'Ловкость'],
-  ['mana', 'Мана'],
-  ['luck', 'Удача'],
-  ['np', 'NP'],
+  ['strength', 'Сила'], ['endurance', 'Выносливость'], ['agility', 'Ловкость'],
+  ['mana', 'Мана'], ['luck', 'Удача'], ['np', 'NP'],
 ];
 
-/* -------------------------- Описания классов -------------------------- */
 const CLASS_DESCRIPTIONS = {
   'Сейбер': 'Мечники, делающие ставку на честный ближний бой и высочайшие показатели атаки и защиты. Обычно это герои с легендарными клинками и сильной волей, часто выступающие как «лицо» франшизы.',
   'Арчер': 'Дальнобойные бойцы, чья сила — в точности и дистанции, а не в лобовой схватке. Класс известен исключительным набором навыков и боевого опыта, а не только луком — многие его представители бьют чем угодно, лишь бы издалека.',
@@ -439,15 +396,15 @@ function confirmDialog(text, okLabel = 'ОК') {
     modalResolver = resolve;
     $('#modalText').textContent = text;
     $('#modalOk').textContent = okLabel;
-    $('#modal').classList.add('show');
+    $('#modal').style.display = 'flex';
   });
 }
 $('#modalOk').addEventListener('click', () => {
-  $('#modal').classList.remove('show');
+  $('#modal').style.display = 'none';
   modalResolver && modalResolver(true);
 });
 $('#modalCancel').addEventListener('click', () => {
-  $('#modal').classList.remove('show');
+  $('#modal').style.display = 'none';
   modalResolver && modalResolver(false);
 });
 
@@ -535,19 +492,32 @@ function initColorSettings() {
   $('#colorAccent').addEventListener('input', saveColors);
   $('#colorClassSkill').addEventListener('input', saveColors);
   $('#colorPersonalSkill').addEventListener('input', saveColors);
+}
 
-  colorModal.querySelectorAll('[data-target]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const targetVar = btn.dataset.target;
-      const color = btn.dataset.color;
-      
-      if (targetVar === '--accent') $('#colorAccent').value = color;
-      if (targetVar === '--accent-2') $('#colorClassSkill').value = color;
-      if (targetVar === '--ok') $('#colorPersonalSkill').value = color;
-      
-      saveColors();
-    });
-  });
+/* -------------------------- Картинки (Сжатие) -------------------------- */
+function compressImage(file, maxWidth, maxHeight, callback) {
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      let width = img.width;
+      let height = img.height;
+      if (width > height) {
+        if (width > maxWidth) { height *= maxWidth / width; width = maxWidth; }
+      } else {
+        if (height > maxHeight) { width *= maxHeight / height; height = maxHeight; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, width, height);
+      // Сжимаем в JPEG с качеством 0.8
+      callback(canvas.toDataURL('image/jpeg', 0.8));
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
 }
 
 /* -------------------------- IndexedDB -------------------------- */
@@ -626,25 +596,17 @@ async function dbBulkPut(items) {
   });
 }
 
-/* -------------------------- Модель / нормализация -------------------------- */
+/* -------------------------- Модель -------------------------- */
 function emptyServant() {
   const params = {};
   PARAM_KEYS.forEach(([k]) => { params[k] = { base: '', alt: null }; });
   return {
     id: genId(),
-    name: '',
-    aliases: [],
-    tags: [], // <-- ДОБАВЛЕНО
-    class: '',
-    alignment: [],
-    natural_enemy: [],
-    source: '',
-    appearance: '',
-    biography: '',
-    parameters: params,
-    skills: [],
-    noble_phantasms: [],
-    notes: '',
+    name: '', aliases: [], tags: [], class: '',
+    alignment: [], natural_enemy: [], source: '',
+    art_avatar: '', art_appearance_1: '', art_appearance_2: '', // НОВЫЕ ПОЛЯ
+    appearance: '', biography: '',
+    parameters: params, skills: [], noble_phantasms: [], notes: '',
   };
 }
 
@@ -654,11 +616,16 @@ function normalizeServant(raw) {
   s.id = typeof raw.id === 'string' && raw.id ? raw.id : genId();
   s.name = String(raw.name || '').trim();
   s.aliases = Array.isArray(raw.aliases) ? raw.aliases.map(String).filter(Boolean) : [];
-  s.tags = Array.isArray(raw.tags) ? raw.tags.map(String).filter(Boolean) : []; // <-- ДОБАВЛЕНО
+  s.tags = Array.isArray(raw.tags) ? raw.tags.map(String).filter(Boolean) : [];
   s.class = String(raw.class || '');
   s.alignment = Array.isArray(raw.alignment) ? raw.alignment.map(String).filter(Boolean) : [];
   s.natural_enemy = Array.isArray(raw.natural_enemy) ? raw.natural_enemy.map(String).filter(Boolean) : [];
   s.source = String(raw.source || '');
+  
+  s.art_avatar = String(raw.art_avatar || '');
+  s.art_appearance_1 = String(raw.art_appearance_1 || '');
+  s.art_appearance_2 = String(raw.art_appearance_2 || '');
+
   s.appearance = String(raw.appearance || '');
   s.biography = String(raw.biography || '');
   s.notes = String(raw.notes || '');
@@ -676,8 +643,7 @@ function normalizeServant(raw) {
         name: String(sk.name || ''),
         rank: String(sk.rank || ''),
         description: String(sk.description || ''),
-      }))
-    : [];
+      })) : [];
   s.noble_phantasms = Array.isArray(raw.noble_phantasms)
     ? raw.noble_phantasms.map((np) => ({
         label: String(np.label || ''),
@@ -686,8 +652,7 @@ function normalizeServant(raw) {
         type: String(np.type || ''),
         rank: String(np.rank || ''),
         effect: String(np.effect || ''),
-      }))
-    : [];
+      })) : [];
   return s;
 }
 
@@ -695,21 +660,15 @@ function matchesQuery(s, q) {
   if (!q) return true;
   const needle = q.toLowerCase();
   const hay = [
-    s.name,
-    ...(s.aliases || []),
-    ...(s.tags || []), // <-- ДОБАВЛЕНО
-    s.class,
-    s.source,
-    s.biography,
-    s.appearance,
-    s.notes,
+    s.name, ...(s.aliases || []), ...(s.tags || []), s.class, s.source,
+    s.biography, s.appearance, s.notes,
     ...(s.skills || []).flatMap((k) => [k.name, k.rank, k.description]),
     ...(s.noble_phantasms || []).flatMap((n) => [n.label, n.name_ru, n.name_original, n.type, n.rank, n.effect]),
   ].join('\n').toLowerCase();
   return hay.includes(needle);
 }
 
-/* -------------------------- Состояние UI -------------------------- */
+/* -------------------------- Состояние -------------------------- */
 const state = {
   all: [], view: 'list', currentId: null, formData: null, draftChecked: false,
 };
@@ -720,13 +679,10 @@ function showScreen(name, title = '') {
   $('#screen-' + name).classList.add('active');
   $('#fabAdd').classList.toggle('hidden', name !== 'list');
   
-  if (name === 'list') {
-    $('#appTitle').textContent = 'Fate Servants DB';
-  } else if (name === 'detail') {
-    $('#appTitle').textContent = title || 'Слуга';
-  } else if (name === 'form') {
-    $('#appTitle').textContent = title ? `Ред.: ${title}` : 'Редактирование';
-  }
+  if (name === 'list') $('#appTitle').textContent = 'Fate Servants DB';
+  else if (name === 'detail') $('#appTitle').textContent = title || 'Слуга';
+  else if (name === 'form') $('#appTitle').textContent = title ? `Ред.: ${title}` : 'Редактирование';
+  
   $('main').scrollTop = 0;
 }
 
@@ -752,8 +708,7 @@ function fillFilters() {
   });
   classSel.value = prev && Array.from(classSel.options).some((o) => o.value === prev) ? prev : '';
 
-  const sources = Array.from(new Set(state.all.map((s) => s.source).filter(Boolean)))
-    .sort((a, b) => a.localeCompare(b, 'ru'));
+  const sources = Array.from(new Set(state.all.map((s) => s.source).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'ru'));
   const srcSel = $('#filterSource');
   const prevSrc = srcSel.value;
   srcSel.innerHTML = '<option value="">Все источники</option>';
@@ -762,11 +717,8 @@ function fillFilters() {
   });
   srcSel.value = sources.includes(prevSrc) ? prevSrc : '';
 
-  // Теги
   const allTags = new Set();
-  state.all.forEach((s) => {
-    if (s.tags) s.tags.forEach((t) => allTags.add(t));
-  });
+  state.all.forEach((s) => { if (s.tags) s.tags.forEach((t) => allTags.add(t)); });
   const tagSel = $('#filterTag');
   const prevTag = tagSel.value;
   tagSel.innerHTML = '<option value="">Все теги</option>';
@@ -794,9 +746,7 @@ function renderList() {
   const empty = $('#emptyState');
   if (filtered.length === 0) {
     empty.classList.remove('hidden');
-    empty.textContent = state.all.length === 0
-      ? 'База пуста. Нажмите «+», чтобы добавить первого слугу.'
-      : 'Ничего не найдено.';
+    empty.textContent = state.all.length === 0 ? 'База пуста. Нажмите «+».' : 'Ничего не найдено.';
     return;
   }
   empty.classList.add('hidden');
@@ -805,11 +755,16 @@ function renderList() {
   filtered.forEach((s) => {
     const card = document.createElement('div');
     card.className = 'card';
-    card.dataset.id = s.id;
     const initial = (s.name || '?').trim().charAt(0).toUpperCase();
     const subParts = [s.class, s.source].filter(Boolean).join(' · ');
+    
+    // Если есть аватарка - показываем её, иначе букву
+    const avatarHtml = s.art_avatar 
+      ? `<img src="${s.art_avatar}" alt="avatar" />` 
+      : esc(initial);
+
     card.innerHTML = `
-      <div class="avatar">${esc(initial)}</div>
+      <div class="avatar">${avatarHtml}</div>
       <div class="meta">
         <h3>${esc(s.name || '(без имени)')}</h3>
         <div class="sub">${esc(subParts || '—')}</div>
@@ -851,7 +806,7 @@ function renderDetail(s) {
         <span class="name">${esc(sk.name || '—')}</span>
         ${sk.rank ? `<span class="badge">${esc(sk.rank)}</span>` : ''}
       </div>
-      ${sk.description ? `<p style="margin:0;color:var(--muted);font-size:.9rem;">${esc(sk.description)}</p>` : ''}
+      ${sk.description ? `<p style="margin:0;color:var(--muted);font-size:.9rem;white-space:pre-wrap;">${esc(sk.description)}</p>` : ''}
     </div>`).join('') : '<p style="color:var(--muted);margin:0;">Нет данных</p>';
 
   const npHtml = s.noble_phantasms.length ? s.noble_phantasms.map((np) => `
@@ -863,18 +818,23 @@ function renderDetail(s) {
       </div>
       ${np.name_original ? `<div style="font-size:.8rem;color:var(--muted);margin-bottom:4px;">${esc(np.name_original)}</div>` : ''}
       ${np.type ? `<div style="font-size:.8rem;color:var(--muted);margin-bottom:4px;">Тип: ${esc(np.type)}</div>` : ''}
-      ${np.effect ? `<p style="margin:0;font-size:.9rem;">${esc(np.effect)}</p>` : ''}
+      ${np.effect ? `<div style="margin-top:8px; font-size:.95rem; white-space: pre-wrap; line-height: 1.6;">${esc(np.effect)}</div>` : ''}
     </div>`).join('') : '<p style="color:var(--muted);margin:0;">Нет данных</p>';
 
   const chips = (arr) => arr.length
     ? `<div class="chips">${arr.map((x) => `<span class="badge">${esc(x)}</span>`).join('')}</div>`
     : '<span style="color:var(--muted)">—</span>';
 
+  // Блок с картинками
+  const art1 = s.art_appearance_1 ? `<img src="${s.art_appearance_1}" onclick="openLightbox(this.src)" alt="Внешность 1">` : '';
+  const art2 = s.art_appearance_2 ? `<img src="${s.art_appearance_2}" onclick="openLightbox(this.src)" alt="Внешность 2">` : '';
+  const hasArts = s.art_appearance_1 || s.art_appearance_2;
+
   sec.innerHTML = `
     <div class="detail-section">
       <h3>Основное</h3>
       <div class="kv"><b>Имя</b><span>${esc(s.name)}</span></div>
-      <div class="kv"><b>Класс</b><span class="badge class" id="detailClassBadge" style="cursor: pointer;" title="Нажмите, чтобы узнать больше">${esc(s.class)}</span></div>
+      <div class="kv"><b>Класс</b><span class="badge class" id="detailClassBadge" style="cursor: pointer;">${esc(s.class)}</span></div>
       <div class="kv"><b>Источник</b><span>${esc(s.source || '—')}</span></div>
       <div class="kv"><b>Прозвища</b><span style="flex:1">${chips(s.aliases)}</span></div>
       <div class="kv"><b>Мировоззрение</b><span style="flex:1">${chips(s.alignment)}</span></div>
@@ -884,11 +844,9 @@ function renderDetail(s) {
     ${s.tags && s.tags.length ? `
       <details class="detail-section accordion">
         <summary><h3>Теги</h3></summary>
-        <div class="accordion-content">
-          <div class="chips">
-            ${s.tags.map(t => `<span class="badge">${esc(t)}</span>`).join('')}
-          </div>
-        </div>
+        <div class="accordion-content"><div class="chips">
+          ${s.tags.map(t => `<span class="badge">${esc(t)}</span>`).join('')}
+        </div></div>
       </details>
     ` : ''}
 
@@ -897,10 +855,13 @@ function renderDetail(s) {
       <div class="params-grid">${paramsHtml}</div>
     </div>
 
-    ${s.appearance ? `
+    ${(hasArts || s.appearance) ? `
       <details class="detail-section accordion">
         <summary><h3>Внешность</h3></summary>
-        <div class="accordion-content"><p>${esc(s.appearance)}</p></div>
+        <div class="accordion-content">
+          ${hasArts ? `<div class="art-grid" style="margin-bottom:12px;">${art1}${art2}</div>` : ''}
+          ${s.appearance ? `<p>${esc(s.appearance)}</p>` : ''}
+        </div>
       </details>
     ` : ''}
     
@@ -934,7 +895,7 @@ function renderDetail(s) {
   $('#btnEdit').addEventListener('click', () => openForm(s));
   $('#btnDup').addEventListener('click', () => duplicateServant(s));
   $('#btnDelete').addEventListener('click', async () => {
-    const ok = await confirmDialog(`Удалить слугу «${s.name}»? Это действие необратимо.`, 'Удалить');
+    const ok = await confirmDialog(`Удалить слугу «${s.name}»?`, 'Удалить');
     if (!ok) return;
     await dbDelete(s.id);
     await refreshAll();
@@ -949,10 +910,17 @@ function renderDetail(s) {
   });
 
   const classBadge = $('#detailClassBadge');
-  if (classBadge) {
-    classBadge.addEventListener('click', () => showClassModal(s.class));
-  }
+  if (classBadge) classBadge.addEventListener('click', () => showClassModal(s.class));
 }
+
+/* Лайтбокс */
+window.openLightbox = function(src) {
+  $('#lightboxImg').src = src;
+  $('#lightboxModal').style.display = 'flex';
+};
+$('#lightboxModal').addEventListener('click', () => {
+  $('#lightboxModal').style.display = 'none';
+});
 
 /* -------------------------- Форма -------------------------- */
 function openForm(existing) {
@@ -966,15 +934,11 @@ function openForm(existing) {
 function saveDraft() {
   if (!state.formData) return;
   try {
-    localStorage.setItem(DRAFT_KEY, JSON.stringify({
-      savedAt: Date.now(),
-      data: state.formData,
-    }));
-  } catch (e) { /* квота — молча игнорируем */ }
+    localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt: Date.now(), data: state.formData }));
+  } catch (e) { /* квота */ }
 }
-function clearDraft() {
-  localStorage.removeItem(DRAFT_KEY);
-}
+function clearDraft() { localStorage.removeItem(DRAFT_KEY); }
+
 async function maybeOfferDraft() {
   if (state.draftChecked) return;
   state.draftChecked = true;
@@ -984,10 +948,7 @@ async function maybeOfferDraft() {
   try { parsed = JSON.parse(raw); } catch (e) { clearDraft(); return; }
   if (!parsed || !parsed.data) { clearDraft(); return; }
   const when = new Date(parsed.savedAt).toLocaleString('ru');
-  const ok = await confirmDialog(
-    `Найден несохранённый черновик от ${when}. Восстановить его? (Текущие введённые данные будут заменены.)`,
-    'Восстановить'
-  );
+  const ok = await confirmDialog(`Найден черновик от ${when}. Восстановить?`, 'Восстановить');
   if (ok) {
     state.formData = normalizeServant(parsed.data);
     renderForm();
@@ -997,9 +958,33 @@ async function maybeOfferDraft() {
   }
 }
 
+/* Генерация опций для Datalist (подсказок) */
+function getDatalistOptions() {
+  const sources = new Set();
+  const alignments = new Set();
+  const tags = new Set();
+  const npTypes = new Set();
+
+  state.all.forEach(s => {
+    if (s.source) sources.add(s.source);
+    if (s.alignment) s.alignment.forEach(a => alignments.add(a));
+    if (s.tags) s.tags.forEach(t => tags.add(t));
+    if (s.noble_phantasms) s.noble_phantasms.forEach(np => { if (np.type) npTypes.add(np.type); });
+  });
+
+  const makeOpts = (set) => Array.from(set).sort().map(v => `<option value="${esc(v)}">`).join('');
+  return {
+    sources: makeOpts(sources),
+    alignments: makeOpts(alignments),
+    tags: makeOpts(tags),
+    npTypes: makeOpts(npTypes)
+  };
+}
+
 function renderForm() {
   const d = state.formData;
   const sec = $('#screen-form');
+  const dl = getDatalistOptions();
 
   const paramsHtml = PARAM_KEYS.map(([k, label]) => {
     const p = d.parameters[k];
@@ -1008,7 +993,7 @@ function renderForm() {
       <div class="param-row" data-param="${k}">
         <label class="field" style="flex:2">
           <span>${esc(label)}</span>
-          <input type="text" data-param-base="${k}" value="${esc(p.base)}" placeholder="напр. A" inputmode="text" />
+          <input type="text" data-param-base="${k}" value="${esc(p.base)}" placeholder="напр. A" />
         </label>
         <label class="toggle">
           <span>alt</span>
@@ -1025,7 +1010,6 @@ function renderForm() {
     `;
   }).join('');
 
-  // Навыки (название -> тип/ранг -> описание)
   const skillsHtml = d.skills.map((sk, i) => `
     <div class="dyn-item" data-skill-index="${i}">
       <div class="head">
@@ -1033,12 +1017,10 @@ function renderForm() {
         <div class="spacer"></div>
         <button type="button" class="btn btn-danger btn-icon" data-skill-remove="${i}" title="Удалить">✕</button>
       </div>
-      
       <label class="field">
         <span>Название</span>
         <input type="text" data-skill-name="${i}" value="${esc(sk.name)}" />
       </label>
-
       <div class="form-row">
         <label class="field">
           <span>Тип</span>
@@ -1052,7 +1034,6 @@ function renderForm() {
           <input type="text" data-skill-rank="${i}" value="${esc(sk.rank)}" placeholder="A / B+ / EX" />
         </label>
       </div>
-
       <label class="field">
         <span>Описание</span>
         <textarea data-skill-desc="${i}" rows="2">${esc(sk.description)}</textarea>
@@ -1060,7 +1041,6 @@ function renderForm() {
     </div>
   `).join('');
 
-  // NP (название -> метка/ранг -> тип -> эффект)
   const npHtml = d.noble_phantasms.map((np, i) => `
     <div class="dyn-item" data-np-index="${i}">
       <div class="head">
@@ -1068,7 +1048,6 @@ function renderForm() {
         <div class="spacer"></div>
         <button type="button" class="btn btn-danger btn-icon" data-np-remove="${i}" title="Удалить">✕</button>
       </div>
-
       <label class="field">
         <span>Название (рус)</span>
         <input type="text" data-np-name-ru="${i}" value="${esc(np.name_ru)}" />
@@ -1077,7 +1056,6 @@ function renderForm() {
         <span>Название (оригинал)</span>
         <input type="text" data-np-name-orig="${i}" value="${esc(np.name_original)}" />
       </label>
-
       <div class="form-row">
         <label class="field">
           <span>Метка</span>
@@ -1088,12 +1066,10 @@ function renderForm() {
           <input type="text" data-np-rank="${i}" value="${esc(np.rank)}" />
         </label>
       </div>
-
       <label class="field">
         <span>Тип</span>
-        <input type="text" data-np-type="${i}" value="${esc(np.type)}" placeholder="Anti-Unit / Anti-Army…" />
+        <input type="text" data-np-type="${i}" value="${esc(np.type)}" placeholder="Анти-юнит / Анти-армия…" list="np-types" />
       </label>
-
       <label class="field">
         <span>Эффект</span>
         <textarea data-np-effect="${i}" rows="3">${esc(np.effect)}</textarea>
@@ -1101,7 +1077,6 @@ function renderForm() {
     </div>
   `).join('');
 
-  // Класс
   const isStandard = STANDARD_CLASSES.includes(d.class);
   const selectedClass = isStandard ? d.class : (d.class ? EXTRA_CLASS_LABEL : '');
   const extraValue = isStandard ? '' : (d.class || '');
@@ -1112,6 +1087,12 @@ function renderForm() {
 
   sec.innerHTML = `
     <form id="servantForm" autocomplete="off">
+      <!-- Скрытые datalists -->
+      <datalist id="dl-sources">${dl.sources}</datalist>
+      <datalist id="dl-alignments">${dl.alignments}</datalist>
+      <datalist id="dl-tags">${dl.tags}</datalist>
+      <datalist id="np-types">${dl.npTypes}</datalist>
+
       <fieldset>
         <legend>Основное</legend>
         <label class="field">
@@ -1124,19 +1105,28 @@ function renderForm() {
         </label>
         <label class="field hidden" id="fClassExtraWrap">
           <span class="req">Название экстра-класса</span>
-          <input type="text" id="fClassExtra" value="${esc(extraValue)}" placeholder="Эвейнджер / Руллер / Бист…" />
+          <input type="text" id="fClassExtra" value="${esc(extraValue)}" />
         </label>
+        
+        <!-- Блок Арта (Аватарка) -->
+        <div class="img-upload-box">
+          <span style="font-size:.82rem;color:var(--muted);font-weight:600;">Аватар (1:1)</span>
+          <input type="file" id="uploadAvatar" accept="image/*" class="hidden" />
+          <button type="button" class="btn btn-ghost" onclick="document.getElementById('uploadAvatar').click()">📷 Загрузить аватар</button>
+          <img id="previewAvatar" class="img-preview ${d.art_avatar ? 'show' : ''}" src="${d.art_avatar || ''}" alt="Превью аватара" />
+        </div>
+
         <label class="field">
           <span>Прозвища (через запятую)</span>
-          <input type="text" id="fAliases" value="${esc(d.aliases.join(', '))}" placeholder="King of Heroes, Gil…" />
+          <input type="text" id="fAliases" value="${esc(d.aliases.join(', '))}" />
         </label>
         <label class="field">
           <span>Теги (через запятую)</span>
-          <input type="text" id="fTags" value="${esc((d.tags || []).join(', '))}" placeholder="Святые, Франция, Меч…" />
+          <input type="text" id="fTags" value="${esc((d.tags || []).join(', '))}" placeholder="Святые, Франция…" list="dl-tags" />
         </label>
         <label class="field">
           <span>Мировоззрение (через запятую)</span>
-          <input type="text" id="fAlignment" value="${esc(d.alignment.join(', '))}" placeholder="Lawful Good, Chaotic Evil…" />
+          <input type="text" id="fAlignment" value="${esc(d.alignment.join(', '))}" list="dl-alignments" />
         </label>
         <label class="field">
           <span>Натуральные враги (через запятую)</span>
@@ -1144,14 +1134,26 @@ function renderForm() {
         </label>
         <label class="field">
           <span>Источник</span>
-          <input type="text" id="fSource" value="${esc(d.source)}" placeholder="Мифология / история / серия" />
+          <input type="text" id="fSource" value="${esc(d.source)}" list="dl-sources" />
         </label>
       </fieldset>
 
       <fieldset>
         <legend>Внешность</legend>
+        <div class="img-upload-box" style="margin-bottom:12px;">
+          <span style="font-size:.82rem;color:var(--muted);font-weight:600;">Арт 1 (Основной)</span>
+          <input type="file" id="uploadArt1" accept="image/*" class="hidden" />
+          <button type="button" class="btn btn-ghost" onclick="document.getElementById('uploadArt1').click()">📷 Загрузить Арт 1</button>
+          <img id="previewArt1" class="img-preview ${d.art_appearance_1 ? 'show' : ''}" src="${d.art_appearance_1 || ''}" />
+        </div>
+        <div class="img-upload-box" style="margin-bottom:12px;">
+          <span style="font-size:.82rem;color:var(--muted);font-weight:600;">Арт 2 (Альтернативный)</span>
+          <input type="file" id="uploadArt2" accept="image/*" class="hidden" />
+          <button type="button" class="btn btn-ghost" onclick="document.getElementById('uploadArt2').click()">📷 Загрузить Арт 2</button>
+          <img id="previewArt2" class="img-preview ${d.art_appearance_2 ? 'show' : ''}" src="${d.art_appearance_2 || ''}" />
+        </div>
         <label class="field">
-          <span>Описание внешности</span>
+          <span>Текст: Описание внешности</span>
           <textarea id="fAppearance" rows="4">${esc(d.appearance)}</textarea>
         </label>
       </fieldset>
@@ -1201,6 +1203,60 @@ function renderForm() {
   bindFormEvents();
 }
 
+/* -------------------------- Логика шаблонов навыков -------------------------- */
+function getSkillTemplates() {
+  return JSON.parse(localStorage.getItem(TEMPLATES_KEY) || '[]');
+}
+function saveSkillTemplates(templates) {
+  localStorage.setItem(TEMPLATES_KEY, JSON.stringify(templates));
+}
+
+let editingSkillIndex = -1; // Какой навык мы сейчас заполняем из шаблона
+
+function renderSkillTemplates() {
+  const list = $('#templatesList');
+  const templates = getSkillTemplates();
+  
+  if (templates.length === 0) {
+    list.innerHTML = '<div class="hint">У вас пока нет сохранённых шаблонов. Введите навык в форму и нажмите «Сохранить текущий».</div>';
+    return;
+  }
+
+  list.innerHTML = templates.map((t, idx) => `
+    <div class="template-item">
+      <div class="info" onclick="applySkillTemplate(${idx})" style="cursor:pointer;">
+        <b>${esc(t.name)}</b>
+        <span>${esc(t.description)}</span>
+      </div>
+      <button type="button" class="btn btn-danger btn-icon" onclick="deleteSkillTemplate(${idx})" style="min-height:32px;width:32px;font-size:1rem;">✕</button>
+    </div>
+  `).join('');
+}
+
+window.applySkillTemplate = function(idx) {
+  const t = getSkillTemplates()[idx];
+  if (!t || editingSkillIndex === -1) return;
+
+  const d = state.formData;
+  d.skills[editingSkillIndex].name = t.name;
+  d.skills[editingSkillIndex].kind = t.kind;
+  d.skills[editingSkillIndex].description = t.description;
+  // Ранг не трогаем - оставляем как есть или пустым
+  
+  renderSkillsList();
+  saveDraft();
+  $('#skillTemplatesModal').style.display = 'none';
+  toast('Шаблон применён');
+};
+
+window.deleteSkillTemplate = function(idx) {
+  const templates = getSkillTemplates();
+  templates.splice(idx, 1);
+  saveSkillTemplates(templates);
+  renderSkillTemplates();
+  toast('Шаблон удалён');
+};
+
 /* -------------------------- Динамические списки -------------------------- */
 function renderSkillsList() {
   const d = state.formData;
@@ -1210,14 +1266,13 @@ function renderSkillsList() {
       <div class="head">
         <span style="font-weight:700;color:var(--muted);font-size:.8rem;">Навык #${i + 1}</span>
         <div class="spacer"></div>
+        <button type="button" class="btn btn-ghost btn-icon" data-skill-template-btn="${i}" title="Выбрать из шаблонов" style="font-size:1rem;">📚</button>
         <button type="button" class="btn btn-danger btn-icon" data-skill-remove="${i}" title="Удалить">✕</button>
       </div>
-      
       <label class="field">
         <span>Название</span>
         <input type="text" data-skill-name="${i}" value="${esc(sk.name)}" />
       </label>
-
       <div class="form-row">
         <label class="field">
           <span>Тип</span>
@@ -1231,7 +1286,6 @@ function renderSkillsList() {
           <input type="text" data-skill-rank="${i}" value="${esc(sk.rank)}" placeholder="A / B+ / EX" />
         </label>
       </div>
-
       <label class="field">
         <span>Описание</span>
         <textarea data-skill-desc="${i}" rows="2">${esc(sk.description)}</textarea>
@@ -1244,6 +1298,8 @@ function renderSkillsList() {
 function renderNpList() {
   const d = state.formData;
   const wrap = $('#npList');
+  const dl = getDatalistOptions(); // обновляем datalist при перерисовке
+  
   wrap.innerHTML = d.noble_phantasms.map((np, i) => `
     <div class="dyn-item" data-np-index="${i}">
       <div class="head">
@@ -1251,7 +1307,6 @@ function renderNpList() {
         <div class="spacer"></div>
         <button type="button" class="btn btn-danger btn-icon" data-np-remove="${i}" title="Удалить">✕</button>
       </div>
-
       <label class="field">
         <span>Название (рус)</span>
         <input type="text" data-np-name-ru="${i}" value="${esc(np.name_ru)}" />
@@ -1260,7 +1315,6 @@ function renderNpList() {
         <span>Название (оригинал)</span>
         <input type="text" data-np-name-orig="${i}" value="${esc(np.name_original)}" />
       </label>
-
       <div class="form-row">
         <label class="field">
           <span>Метка</span>
@@ -1271,12 +1325,10 @@ function renderNpList() {
           <input type="text" data-np-rank="${i}" value="${esc(np.rank)}" />
         </label>
       </div>
-
       <label class="field">
         <span>Тип</span>
-        <input type="text" data-np-type="${i}" value="${esc(np.type)}" placeholder="Anti-Unit / Anti-Army…" />
+        <input type="text" data-np-type="${i}" value="${esc(np.type)}" placeholder="Анти-юнит / Анти-армия…" list="np-types" />
       </label>
-
       <label class="field">
         <span>Эффект</span>
         <textarea data-np-effect="${i}" rows="3">${esc(np.effect)}</textarea>
@@ -1312,6 +1364,13 @@ function bindSkillEvents() {
       saveDraft();
     });
   });
+  $$('#skillsList [data-skill-template-btn]').forEach((el) => {
+    el.addEventListener('click', () => {
+      editingSkillIndex = +el.dataset.skillTemplateBtn;
+      renderSkillTemplates();
+      $('#skillTemplatesModal').style.display = 'flex';
+    });
+  });
 }
 
 function bindNpEvents() {
@@ -1342,20 +1401,16 @@ function bindNpEvents() {
 function bindFormEvents() {
   const d = state.formData;
 
+  // Класс
   const classSelect = $('#fClassSelect');
   const extraWrap = $('#fClassExtraWrap');
   const extraInput = $('#fClassExtra');
   function syncExtraVisibility() {
-    const isExtra = classSelect.value === EXTRA_CLASS_LABEL;
-    extraWrap.classList.toggle('hidden', !isExtra);
+    extraWrap.classList.toggle('hidden', classSelect.value !== EXTRA_CLASS_LABEL);
   }
   syncExtraVisibility();
   classSelect.addEventListener('change', () => {
-    if (classSelect.value === EXTRA_CLASS_LABEL) {
-      d.class = extraInput.value.trim();
-    } else {
-      d.class = classSelect.value;
-    }
+    d.class = classSelect.value === EXTRA_CLASS_LABEL ? extraInput.value.trim() : classSelect.value;
     syncExtraVisibility();
     saveDraft();
   });
@@ -1366,40 +1421,53 @@ function bindFormEvents() {
     }
   });
 
+  // Загрузка картинок
+  const handleImageUpload = (inputId, previewId, maxW, maxH, field) => {
+    $(`#${inputId}`).addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      compressImage(file, maxW, maxH, (base64) => {
+        d[field] = base64;
+        const img = $(`#${previewId}`);
+        img.src = base64;
+        img.classList.add('show');
+        saveDraft();
+        toast('Картинка загружена');
+      });
+    });
+  };
+  // Аватар (400x400), Внешность (1000x1000)
+  handleImageUpload('uploadAvatar', 'previewAvatar', 400, 400, 'art_avatar');
+  handleImageUpload('uploadArt1', 'previewArt1', 1000, 1000, 'art_appearance_1');
+  handleImageUpload('uploadArt2', 'previewArt2', 1000, 1000, 'art_appearance_2');
+
+  // Текстовые поля
   const simpleBindings = [
-    ['#fName', (v) => (d.name = v), (v) => v],
-    ['#fAliases', (v) => (d.aliases = v.split(',').map((s) => s.trim()).filter(Boolean)), (v) => v],
-    ['#fTags', (v) => (d.tags = v.split(',').map((s) => s.trim()).filter(Boolean)), (v) => v], // <-- ДОБАВЛЕНО
-    ['#fAlignment', (v) => (d.alignment = v.split(',').map((s) => s.trim()).filter(Boolean)), (v) => v],
-    ['#fEnemies', (v) => (d.natural_enemy = v.split(',').map((s) => s.trim()).filter(Boolean)), (v) => v],
-    ['#fSource', (v) => (d.source = v), (v) => v],
-    ['#fAppearance', (v) => (d.appearance = v), (v) => v],
-    ['#fBiography', (v) => (d.biography = v), (v) => v],
-    ['#fNotes', (v) => (d.notes = v), (v) => v],
+    ['#fName', (v) => (d.name = v)],
+    ['#fAliases', (v) => (d.aliases = v.split(',').map(s => s.trim()).filter(Boolean))],
+    ['#fTags', (v) => (d.tags = v.split(',').map(s => s.trim()).filter(Boolean))],
+    ['#fAlignment', (v) => (d.alignment = v.split(',').map(s => s.trim()).filter(Boolean))],
+    ['#fEnemies', (v) => (d.natural_enemy = v.split(',').map(s => s.trim()).filter(Boolean))],
+    ['#fSource', (v) => (d.source = v)],
+    ['#fAppearance', (v) => (d.appearance = v)],
+    ['#fBiography', (v) => (d.biography = v)],
+    ['#fNotes', (v) => (d.notes = v)],
   ];
   simpleBindings.forEach(([sel, setter]) => {
     const el = $(sel);
     if (!el) return;
-    el.addEventListener('input', () => {
-      setter(el.value);
-      saveDraft();
-    });
+    el.addEventListener('input', () => { setter(el.value); saveDraft(); });
   });
 
+  // Параметры
   PARAM_KEYS.forEach(([k]) => {
     const baseInput = $(`[data-param-base="${k}"]`);
     const altInput = $(`[data-param-alt="${k}"]`);
     const altToggle = $(`[data-param-alt-toggle="${k}"]`);
     const altWrap = $(`[data-param-alt-wrap="${k}"]`);
 
-    baseInput.addEventListener('input', () => {
-      d.parameters[k].base = baseInput.value;
-      saveDraft();
-    });
-    altInput.addEventListener('input', () => {
-      d.parameters[k].alt = altInput.value;
-      saveDraft();
-    });
+    baseInput.addEventListener('input', () => { d.parameters[k].base = baseInput.value; saveDraft(); });
+    altInput.addEventListener('input', () => { d.parameters[k].alt = altInput.value; saveDraft(); });
     altToggle.addEventListener('change', () => {
       if (altToggle.checked) {
         altWrap.style.display = '';
@@ -1413,6 +1481,7 @@ function bindFormEvents() {
     });
   });
 
+  // Кнопки добавления
   $('#addSkill').addEventListener('click', () => {
     d.skills.push({ kind: 'class', name: '', rank: '', description: '' });
     renderSkillsList();
@@ -1427,30 +1496,40 @@ function bindFormEvents() {
   bindSkillEvents();
   bindNpEvents();
 
-  $('#btnCancelForm').addEventListener('click', async () => {
-    const ok = await confirmDialog('Выйти без сохранения? Черновик останется.', 'Выйти');
-    if (!ok) return;
-    if (state.currentId) {
-      openDetail(state.currentId);
+  // Сохранение текущего навыка в шаблоны
+  $('#saveCurrentSkillTemplate').addEventListener('click', () => {
+    if (editingSkillIndex === -1) return;
+    const sk = d.skills[editingSkillIndex];
+    if (!sk.name.trim()) { toast('Навык должен иметь название'); return; }
+    
+    const templates = getSkillTemplates();
+    // Проверяем, нет ли дубликата по имени
+    const existingIdx = templates.findIndex(t => t.name === sk.name);
+    if (existingIdx !== -1) {
+      templates[existingIdx] = { name: sk.name, description: sk.description, kind: sk.kind };
     } else {
-      renderList();
-      showScreen('list');
+      templates.push({ name: sk.name, description: sk.description, kind: sk.kind });
     }
+    saveSkillTemplates(templates);
+    renderSkillTemplates();
+    toast('Шаблон сохранён');
+  });
+
+  $('#btnCancelForm').addEventListener('click', async () => {
+    const ok = await confirmDialog('Выйти без сохранения?', 'Выйти');
+    if (!ok) return;
+    if (state.currentId) openDetail(state.currentId);
+    else { renderList(); showScreen('list'); }
   });
 
   $('#servantForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     d.name = $('#fName').value.trim();
-    if (classSelect.value === EXTRA_CLASS_LABEL) {
-      d.class = extraInput.value.trim();
-    } else {
-      d.class = classSelect.value;
-    }
+    d.class = classSelect.value === EXTRA_CLASS_LABEL ? extraInput.value.trim() : classSelect.value;
+    
     if (!d.name) { toast('Укажите имя'); $('#fName').focus(); return; }
-    if (!d.class) {
-      toast(classSelect.value === EXTRA_CLASS_LABEL ? 'Укажите название экстра-класса' : 'Выберите класс');
-      return;
-    }
+    if (!d.class) { toast('Выберите класс'); return; }
+
     const toSave = normalizeServant(d);
     if (state.currentId) toSave.id = state.currentId;
     await dbPut(toSave);
@@ -1464,7 +1543,7 @@ function bindFormEvents() {
   });
 }
 
-/* -------------------------- Дублирование -------------------------- */
+/* -------------------------- Дублирование / Экспорт / Импорт -------------------------- */
 async function duplicateServant(s) {
   const copy = normalizeServant(s);
   copy.id = genId();
@@ -1477,7 +1556,6 @@ async function duplicateServant(s) {
   openDetail(copy.id);
 }
 
-/* -------------------------- Экспорт / импорт -------------------------- */
 async function exportJSON() {
   await refreshAll();
   const blob = new Blob([JSON.stringify(state.all, null, 2)], { type: 'application/json' });
@@ -1485,9 +1563,7 @@ async function exportJSON() {
   const a = document.createElement('a');
   a.href = url;
   a.download = 'servants.json';
-  document.body.appendChild(a);
   a.click();
-  a.remove();
   URL.revokeObjectURL(url);
   toast('Экспортировано: servants.json');
 }
@@ -1517,18 +1593,10 @@ async function handleImportFile(e) {
     return s;
   });
 
-  const replace = await confirmDialog(
-    `Импортировано записей: ${normalized.length}. Заменить базу или добавить к существующим?`,
-    'Заменить'
-  );
-  if (replace) {
-    await dbClear();
-    await dbBulkPut(normalized);
-    toast('База заменена');
-  } else {
-    await dbBulkPut(normalized);
-    toast('Добавлено к существующим');
-  }
+  const replace = await confirmDialog(`Импортировано записей: ${normalized.length}. Заменить базу?`, 'Заменить');
+  if (replace) { await dbClear(); await dbBulkPut(normalized); toast('База заменена'); }
+  else { await dbBulkPut(normalized); toast('Добавлено к существующим'); }
+  
   await refreshAll();
   fillFilters();
   renderList();
@@ -1551,13 +1619,8 @@ async function init() {
 
   initColorSettings();
 
-  const classModal = $('#classModal');
-  if (classModal) {
-    $('#classModalClose').addEventListener('click', () => classModal.style.display = 'none');
-    classModal.addEventListener('click', (e) => {
-      if (e.target === classModal) classModal.style.display = 'none';
-    });
-  }
+  $('#classModalClose').addEventListener('click', () => $('#classModal').style.display = 'none');
+  $('#skillTemplatesClose').addEventListener('click', () => $('#skillTemplatesModal').style.display = 'none');
 
   await refreshAll();
   fillFilters();
@@ -1565,19 +1628,12 @@ async function init() {
   showScreen('list');
 
   if ('serviceWorker' in navigator) {
-    try {
-      await navigator.serviceWorker.register('service-worker.js');
-    } catch (e) {
-      console.warn('SW registration failed', e);
-    }
+    try { await navigator.serviceWorker.register('service-worker.js'); }
+    catch (e) { console.warn('SW registration failed', e); }
   }
 }
 
 init();
-
-if (!('indexedDB' in window)) {
-  document.body.innerHTML = '<p style="padding:20px;color:#e05252">Ваш браузер не поддерживает IndexedDB.</p>';
-}
 </script>
 </body>
 </html>
