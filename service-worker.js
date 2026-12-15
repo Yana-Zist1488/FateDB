@@ -2,7 +2,7 @@
    Стратегия: cache-first с обновлением в фоне (stale-while-revalidate).
    Данные (IndexedDB) SW не трогает — они и так локальные. */
 
-const CACHE_NAME = 'fate-servants-db-v3';
+const CACHE_NAME = 'fate-servants-db-v4';
 const ASSETS = [
   './',
   './index.html',
