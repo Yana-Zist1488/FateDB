@@ -7,7 +7,6 @@
 <title>Fate Servants DB</title>
 <link rel="manifest" href="manifest.json" />
 <style>
-  /* ---------- Базовые переменные ---------- */
   :root {
     --bg: #0f1115; --surface: #171a21; --surface-2: #1f232c;
     --border: #2a2f3a; --text: #e6e8ee; --muted: #9aa3b2;
@@ -27,7 +26,6 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     display: flex; flex-direction: column; overflow: hidden;
   }
-
   header.topbar {
     display: flex; align-items: center; gap: 8px;
     padding: 10px 12px calc(10px + env(safe-area-inset-top, 0)) 12px;
@@ -36,7 +34,6 @@
   }
   header.topbar h1 { font-size: 1.05rem; margin: 0; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   header.topbar .spacer { flex: 1; }
-
   button, .btn {
     min-height: var(--tap); padding: 0 14px; border-radius: var(--radius);
     border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
@@ -55,7 +52,6 @@
     font-size: 2rem; font-weight: 700; border: none; box-shadow: var(--shadow);
     z-index: 50; display: flex; align-items: center; justify-content: center;
   }
-
   main {
     flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch;
     padding: 12px 12px calc(90px + env(safe-area-inset-bottom, 0));
@@ -63,12 +59,10 @@
   }
   .screen { display: none; flex-direction: column; gap: 12px; }
   .screen.active { display: flex; }
-
   .searchbar { display: flex; gap: 8px; }
   .searchbar input { flex: 1; }
   .filters { display: flex; gap: 8px; flex-wrap: wrap; }
   .filters select { flex: 1 1 100px; font-size: 0.85rem; padding: 8px; }
-
   input[type=text], input[type=search], textarea, select {
     width: 100%; min-height: var(--tap); padding: 10px 12px;
     background: var(--surface-2); color: var(--text);
@@ -80,10 +74,7 @@
   label.field { display: flex; flex-direction: column; gap: 6px; font-size: .82rem; color: var(--muted); font-weight: 600; }
   label.field > span.req::after { content: " *"; color: var(--danger); }
 
-  /* Кастомные подсказки-чипсы */
-  .suggestions {
-    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px;
-  }
+  .suggestions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
   .suggestion-chip {
     padding: 4px 10px; border-radius: 999px; font-size: 0.75rem;
     background: var(--surface); border: 1px solid var(--border);
@@ -118,7 +109,6 @@
   .card .meta .sub { color: var(--muted); font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .empty { text-align: center; color: var(--muted); padding: 40px 20px; }
 
-  /* Детали */
   .detail-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
   .detail-section h3 { margin: 0 0 10px; font-size: .85rem; text-transform: uppercase; letter-spacing: .8px; color: var(--accent); }
   .detail-section p { margin: 0 0 10px; line-height: 1.6; white-space: pre-wrap; }
@@ -138,7 +128,6 @@
   .detail-actions { display: flex; gap: 8px; }
   .detail-actions .btn { flex: 1; }
 
-  /* Аккордеон */
   .accordion { padding: 0 !important; overflow: hidden; }
   .accordion summary {
     padding: 14px; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
@@ -150,11 +139,9 @@
   .accordion[open] summary::after { transform: rotate(180deg); }
   .accordion summary h3 { margin: 0; }
   .accordion-content { padding: 0 14px 14px 14px; border-top: 1px solid var(--border); padding-top: 10px; }
-
   .art-grid { display: flex; flex-direction: column; gap: 10px; }
   .art-grid img { width: 100%; border-radius: 8px; border: 1px solid var(--border); cursor: pointer; }
 
-  /* Форма */
   form { display: flex; flex-direction: column; gap: 14px; }
   fieldset { border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin: 0; background: var(--surface); }
   legend { padding: 0 6px; font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; color: var(--accent); }
@@ -176,12 +163,10 @@
   .form-actions .btn { flex: 1 1 120px; }
   .hint { font-size: .75rem; color: var(--muted); }
   .hidden { display: none !important; }
-
   .img-upload-box { display: flex; flex-direction: column; gap: 8px; }
   .img-preview { width: 100%; max-height: 200px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); display: none; }
   .img-preview.show { display: block; }
 
-  /* Модалки */
   #toast {
     position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom,0));
     transform: translateX(-50%) translateY(20px); background: var(--surface-2);
@@ -191,7 +176,7 @@
   }
   #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-  #modal, #classModal, #colorModal, #skillTemplatesModal, #lightboxModal, #variationsModal {
+  #modal, #classModal, #colorModal, #skillTemplatesModal, #lightboxModal {
     position: fixed; inset: 0; background: rgba(0,0,0,.8);
     display: none; align-items: center; justify-content: center; z-index: 200; padding: 20px;
   }
@@ -203,7 +188,6 @@
   .box p { margin: 0; line-height: 1.5; }
   .box .actions { display: flex; gap: 8px; }
   .box .actions .btn { flex: 1; }
-
   #lightboxModal { background: rgba(0,0,0,.9); cursor: zoom-out; z-index: 400; }
   #lightboxModal img { max-width: 100%; max-height: 100%; object-fit: contain; }
 
@@ -216,22 +200,23 @@
   .template-item .info b { display: block; margin-bottom: 4px; }
   .template-item .info span { font-size: 0.8rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
-  /* Disambiguation список */
-  .variation-item {
-    display: flex; align-items: center; gap: 10px; padding: 10px;
-    border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2);
-    cursor: pointer;
+  /* Вариации как полноценные карточки на отдельном экране */
+  .variation-card {
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+    border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
+    cursor: pointer; box-shadow: var(--shadow);
   }
-  .variation-item .avatar {
-    width: 40px; height: 40px; border-radius: 8px;
+  .variation-card:active { transform: scale(.99); }
+  .variation-card .avatar {
+    width: 48px; height: 48px; border-radius: 12px;
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
     display: flex; align-items: center; justify-content: center;
-    font-weight: 800; color: #111; font-size: .95rem; overflow: hidden;
+    font-weight: 800; color: #111; font-size: 1.1rem; overflow: hidden; flex: 0 0 auto;
   }
-  .variation-item .avatar img { width: 100%; height: 100%; object-fit: cover; }
-  .variation-item .meta { flex: 1; min-width: 0; }
-  .variation-item .meta b { display: block; font-size: .95rem; margin-bottom: 2px; }
-  .variation-item .meta span { font-size: .78rem; color: var(--muted); }
+  .variation-card .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .variation-card .meta { flex: 1; min-width: 0; }
+  .variation-card .meta h3 { margin: 0 0 4px; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .variation-card .meta .sub { font-size: .8rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   @media (min-width: 720px) {
     main { padding: 20px 24px 100px; max-width: 900px; margin: 0 auto; width: 100%; }
@@ -278,6 +263,8 @@
     <input type="file" id="topImportFile" accept="application/json,.json" class="hidden" />
   </section>
 
+  <!-- Отдельный экран для вариаций (Disambiguation) -->
+  <section class="screen" id="screen-variations"></section>
   <section class="screen" id="screen-detail"></section>
   <section class="screen" id="screen-form"></section>
 </main>
@@ -285,7 +272,6 @@
 <button class="fab hidden" id="fabAdd" title="Добавить слугу">+</button>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<!-- Модалка подтверждения -->
 <div id="modal">
   <div class="box">
     <p id="modalText"></p>
@@ -296,7 +282,6 @@
   </div>
 </div>
 
-<!-- Модалка классов -->
 <div id="classModal">
   <div class="box">
     <h3 id="classModalTitle" style="margin: 0; color: var(--accent); font-size: 1.1rem;">Класс</h3>
@@ -312,7 +297,6 @@
   </div>
 </div>
 
-<!-- Модалка цветов -->
 <div id="colorModal">
   <div class="box">
     <h3 style="margin: 0; color: var(--accent);">Настройка цветов</h3>
@@ -332,7 +316,6 @@
   </div>
 </div>
 
-<!-- Модалка шаблонов -->
 <div id="skillTemplatesModal">
   <div class="box">
     <h3 style="margin: 0; color: var(--accent);">📚 Мои шаблоны навыков</h3>
@@ -344,21 +327,14 @@
   </div>
 </div>
 
-<!-- Модалка вариаций (Disambiguation) -->
-<div id="variationsModal">
-  <div class="box">
-    <h3 id="variationsTitle" style="margin: 0; color: var(--accent);">Вариации</h3>
-    <div id="variationsList" style="display: flex; flex-direction: column; gap: 8px; max-height: 60vh; overflow-y: auto;"></div>
-    <button class="btn btn-primary" id="variationsClose">Закрыть</button>
-  </div>
-</div>
-
-<!-- Лайтбокс -->
 <div id="lightboxModal"><img id="lightboxImg" src="" alt="Просмотр" /></div>
 
 <script>
 /* ============================================================================
-   Fate Servants DB — PWA V4
+   Fate Servants DB — PWA V4.2
+   - Вариации — отдельный экран
+   - Истинное имя (group_name) сверху
+   - Подсказки только при вводе
    ========================================================================== */
 
 const DB_NAME = 'fate_servants_db';
@@ -410,7 +386,6 @@ function confirmDialog(text, okLabel = 'ОК') {
 $('#modalOk').addEventListener('click', () => { $('#modal').style.display = 'none'; modalResolver && modalResolver(true); });
 $('#modalCancel').addEventListener('click', () => { $('#modal').style.display = 'none'; modalResolver && modalResolver(false); });
 
-/* Тема */
 (function initTheme() {
   const saved = localStorage.getItem('theme');
   if (saved === 'light') document.documentElement.classList.add('light');
@@ -420,7 +395,6 @@ $('#modalCancel').addEventListener('click', () => { $('#modal').style.display = 
   });
 })();
 
-/* Модалка классов */
 function getCustomClassDesc(className) { return localStorage.getItem('class_desc_' + className) || ''; }
 function showClassModal(className) {
   if (!className) return;
@@ -447,7 +421,6 @@ function showClassModal(className) {
   $('#classModal').style.display = 'flex';
 }
 
-/* Модалка цветов */
 function initColorSettings() {
   const colorBtn = $('#colorBtn');
   const colorModal = $('#colorModal');
@@ -477,7 +450,6 @@ function initColorSettings() {
   $('#colorPersonalSkill').addEventListener('input', saveColors);
 }
 
-/* Сжатие картинок */
 function compressImage(file, maxWidth, maxHeight, callback) {
   const reader = new FileReader();
   reader.onload = (e) => {
@@ -496,7 +468,6 @@ function compressImage(file, maxWidth, maxHeight, callback) {
   reader.readAsDataURL(file);
 }
 
-/* IndexedDB */
 let dbPromise = null;
 function openDB() {
   if (dbPromise) return dbPromise;
@@ -570,7 +541,6 @@ async function dbBulkPut(items) {
   });
 }
 
-/* Модель */
 function emptyServant() {
   const params = {};
   PARAM_KEYS.forEach(([k]) => { params[k] = { base: '', alt: null }; });
@@ -578,8 +548,7 @@ function emptyServant() {
     id: genId(), name: '', group_name: '', aliases: [], tags: [], class: '',
     alignment: [], natural_enemy: [], source: '',
     art_avatar: '', art_appearance_1: '', art_appearance_2: '',
-    height: '', weight: '', // вместо appearance
-    biography: '',
+    height: '', weight: '', biography: '',
     parameters: params, skills: [], noble_phantasms: [], notes: '',
   };
 }
@@ -603,22 +572,15 @@ function normalizeServant(raw) {
   s.weight = String(raw.weight || '');
   s.biography = String(raw.biography || '');
   s.notes = String(raw.notes || '');
-  // Если в старых данных был appearance — переносим в notes, чтобы не потерять
-  if (raw.appearance && !s.notes) {
-    s.notes = 'Бывшая внешность:\n' + raw.appearance;
-  }
+  if (raw.appearance && !s.notes) s.notes = 'Бывшая внешность:\n' + raw.appearance;
   const p = raw.parameters || {};
   PARAM_KEYS.forEach(([k]) => {
     const v = p[k] || {};
-    s.parameters[k] = {
-      base: String(v.base || ''),
-      alt: v.alt == null || v.alt === '' ? null : String(v.alt),
-    };
+    s.parameters[k] = { base: String(v.base || ''), alt: v.alt == null || v.alt === '' ? null : String(v.alt) };
   });
   s.skills = Array.isArray(raw.skills) ? raw.skills.map((sk) => ({
     kind: sk.kind === 'personal' ? 'personal' : 'class',
-    name: String(sk.name || ''), rank: String(sk.rank || ''),
-    description: String(sk.description || ''),
+    name: String(sk.name || ''), rank: String(sk.rank || ''), description: String(sk.description || ''),
   })) : [];
   s.noble_phantasms = Array.isArray(raw.noble_phantasms) ? raw.noble_phantasms.map((np) => ({
     label: String(np.label || ''), name_ru: String(np.name_ru || ''),
@@ -640,7 +602,6 @@ function matchesQuery(s, q) {
   return hay.includes(needle);
 }
 
-/* Состояние */
 const state = { all: [], view: 'list', currentId: null, formData: null, draftChecked: false };
 
 function showScreen(name, title = '') {
@@ -651,6 +612,7 @@ function showScreen(name, title = '') {
   if (name === 'list') $('#appTitle').textContent = 'Fate Servants DB';
   else if (name === 'detail') $('#appTitle').textContent = title || 'Слуга';
   else if (name === 'form') $('#appTitle').textContent = title ? `Ред.: ${title}` : 'Редактирование';
+  else if (name === 'variations') $('#appTitle').textContent = title || 'Вариации';
   $('main').scrollTop = 0;
 }
 
@@ -661,9 +623,7 @@ async function refreshAll() {
 
 function fillFilters() {
   const extra = new Set();
-  state.all.forEach((s) => {
-    if (s.class && !STANDARD_CLASSES.includes(s.class)) extra.add(s.class);
-  });
+  state.all.forEach((s) => { if (s.class && !STANDARD_CLASSES.includes(s.class)) extra.add(s.class); });
   const classSel = $('#filterClass');
   const prev = classSel.value;
   classSel.innerHTML = '<option value="">Все классы</option>';
@@ -723,7 +683,6 @@ function renderList() {
     filtered.sort((a, b) => a.name.localeCompare(b.name, 'ru'));
   }
 
-  // Группировка по group_name (если поле не пустое)
   const groups = new Map();
   filtered.forEach((s) => {
     const key = s.group_name ? 'g:' + s.group_name : 's:' + s.id;
@@ -742,75 +701,92 @@ function renderList() {
   empty.classList.add('hidden');
 
   const frag = document.createDocumentFragment();
+
+  // Сначала — группы (истинное имя с >1 вариацией), потом — одиночные карточки
+  const groupedEntries = [];
+  const singleEntries = [];
   groups.forEach((servants) => {
-    if (servants.length === 1) {
-      // Обычная карточка
-      const s = servants[0];
-      const card = document.createElement('div');
-      card.className = 'card';
-      const initial = (s.name || '?').trim().charAt(0).toUpperCase();
-      const subParts = [s.class, s.source].filter(Boolean).join(' · ');
-      const avatarHtml = s.art_avatar ? `<img src="${s.art_avatar}" />` : esc(initial);
-      card.innerHTML = `
-        <div class="avatar">${avatarHtml}</div>
-        <div class="meta">
-          <h3>${esc(s.name)}</h3>
-          <div class="sub">${esc(subParts || '—')}</div>
-        </div>
-        <span class="badge class">${esc(s.class || '—')}</span>
-      `;
-      card.addEventListener('click', () => openDetail(s.id));
-      frag.appendChild(card);
-    } else {
-      // Карточка-группа (Disambiguation)
-      const groupName = servants[0].group_name;
-      const card = document.createElement('div');
-      card.className = 'card';
-      const first = servants[0];
-      const avatarHtml = first.art_avatar ? `<img src="${first.art_avatar}" />` : esc((groupName || '?').charAt(0).toUpperCase());
-      const classes = Array.from(new Set(servants.map(s => s.class).filter(Boolean))).join(', ');
-      card.innerHTML = `
-        <div class="avatar" style="border: 2px solid var(--accent);">${avatarHtml}</div>
-        <div class="meta">
-          <h3>${esc(groupName)} <span style="font-size:.8rem;color:var(--accent);">(${servants.length})</span></h3>
-          <div class="sub">${esc(classes || '—')}</div>
-        </div>
-        <span class="badge" style="border-color:var(--accent);color:var(--accent);">Вариации</span>
-      `;
-      card.addEventListener('click', () => openVariations(groupName, servants));
-      frag.appendChild(card);
-    }
+    if (servants.length > 1) groupedEntries.push(servants);
+    else singleEntries.push(servants[0]);
   });
+
+  // Группы сверху (уже отсортированы в порядке filtered, т.к. Map сохраняет порядок вставки)
+  groupedEntries.forEach((servants) => {
+    const groupName = servants[0].group_name;
+    const card = document.createElement('div');
+    card.className = 'card';
+    const first = servants[0];
+    const avatarHtml = first.art_avatar ? `<img src="${first.art_avatar}" />` : esc((groupName || '?').charAt(0).toUpperCase());
+    const classes = Array.from(new Set(servants.map(s => s.class).filter(Boolean))).join(', ');
+    card.innerHTML = `
+      <div class="avatar" style="border: 2px solid var(--accent);">${avatarHtml}</div>
+      <div class="meta">
+        <h3>${esc(groupName)} <span style="font-size:.8rem;color:var(--accent);">(${servants.length})</span></h3>
+        <div class="sub">${esc(classes || '—')}</div>
+      </div>
+      <span class="badge" style="border-color:var(--accent);color:var(--accent);">Вариации</span>
+    `;
+    card.addEventListener('click', () => openVariationsScreen(groupName, servants));
+    frag.appendChild(card);
+  });
+
+  // Затем одиночные слуги
+  singleEntries.forEach((s) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    const initial = (s.name || '?').trim().charAt(0).toUpperCase();
+    const subParts = [s.class, s.source].filter(Boolean).join(' · ');
+    const avatarHtml = s.art_avatar ? `<img src="${s.art_avatar}" />` : esc(initial);
+    card.innerHTML = `
+      <div class="avatar">${avatarHtml}</div>
+      <div class="meta">
+        <h3>${esc(s.name)}</h3>
+        <div class="sub">${esc(subParts || '—')}</div>
+      </div>
+      <span class="badge class">${esc(s.class || '—')}</span>
+    `;
+    card.addEventListener('click', () => openDetail(s.id));
+    frag.appendChild(card);
+  });
+
   list.appendChild(frag);
 }
 
-/* Модалка вариаций (Disambiguation) */
-let currentVariations = [];
-function openVariations(groupName, servants) {
-  currentVariations = servants;
-  $('#variationsTitle').textContent = groupName + ' — вариации (' + servants.length + ')';
+/* Экран вариаций (отдельный) */
+function openVariationsScreen(groupName, servants) {
+  state.currentVariations = servants;
+  const sec = $('#screen-variations');
+  sec.innerHTML = `
+    <div class="detail-section" style="display:flex; gap:10px; align-items:center;">
+      <div style="flex:1;">
+        <h3 style="margin:0 0 4px; color:var(--accent);">Истинное имя</h3>
+        <div style="font-size:1.1rem; font-weight:700;">${esc(groupName)}</div>
+      </div>
+      <span class="badge" style="border-color:var(--accent);color:var(--accent);">${servants.length} вариаций</span>
+    </div>
+    <div class="list" id="variationsList"></div>
+    <button class="btn btn-ghost" id="btnVariationsBack">← Назад</button>
+  `;
   const list = $('#variationsList');
-  list.innerHTML = servants.map((s, idx) => {
+  servants.forEach((s) => {
+    const card = document.createElement('div');
+    card.className = 'variation-card';
     const initial = (s.name || '?').trim().charAt(0).toUpperCase();
     const avatarHtml = s.art_avatar ? `<img src="${s.art_avatar}" />` : esc(initial);
-    return `
-      <div class="variation-item" data-var-idx="${idx}">
-        <div class="avatar">${avatarHtml}</div>
-        <div class="meta">
-          <b>${esc(s.name)}</b>
-          <span>${esc(s.class)}${s.source ? ' · ' + esc(s.source) : ''}</span>
-        </div>
+    const subParts = [s.class, s.source].filter(Boolean).join(' · ');
+    card.innerHTML = `
+      <div class="avatar">${avatarHtml}</div>
+      <div class="meta">
+        <h3>${esc(s.name)}</h3>
+        <div class="sub">${esc(subParts || '—')}</div>
       </div>
+      <span class="badge class">${esc(s.class || '—')}</span>
     `;
-  }).join('');
-  $$('#variationsList .variation-item').forEach(el => {
-    el.addEventListener('click', () => {
-      const idx = +el.dataset.varIdx;
-      $('#variationsModal').style.display = 'none';
-      openDetail(servants[idx].id);
-    });
+    card.addEventListener('click', () => openDetail(s.id));
+    list.appendChild(card);
   });
-  $('#variationsModal').style.display = 'flex';
+  $('#btnVariationsBack').addEventListener('click', () => { renderList(); showScreen('list'); });
+  showScreen('variations', groupName);
 }
 
 /* Детали */
@@ -869,7 +845,7 @@ function renderDetail(s) {
     <div class="detail-section">
       <h3>Основное</h3>
       <div class="kv"><b>Имя</b><span>${esc(s.name)}</span></div>
-      ${s.group_name ? `<div class="kv"><b>Группа</b><span>${esc(s.group_name)}</span></div>` : ''}
+      ${s.group_name ? `<div class="kv"><b>Истинное имя</b><span>${esc(s.group_name)}</span></div>` : ''}
       <div class="kv"><b>Класс</b><span class="badge class" id="detailClassBadge" style="cursor:pointer;">${esc(s.class)}</span></div>
       <div class="kv"><b>Источник</b><span>${esc(s.source || '—')}</span></div>
       <div class="kv"><b>Прозвища</b><span style="flex:1">${chips(s.aliases)}</span></div>
@@ -954,7 +930,6 @@ window.openLightbox = function(src) {
 };
 $('#lightboxModal').addEventListener('click', () => { $('#lightboxModal').style.display = 'none'; });
 
-/* Форма */
 function openForm(existing) {
   state.formData = existing ? normalizeServant(existing) : emptyServant();
   state.currentId = existing ? existing.id : null;
@@ -988,7 +963,6 @@ async function maybeOfferDraft() {
   } else clearDraft();
 }
 
-/* Сбор уникальных значений для подсказок */
 function getSuggestions() {
   const sources = new Set(), alignments = new Set(), tags = new Set(), npTypes = new Set();
   state.all.forEach(s => {
@@ -1005,7 +979,7 @@ function getSuggestions() {
   };
 }
 
-/* Отрисовка подсказок под полем */
+/* Подсказки: показываем ТОЛЬКО когда есть ввод (токен не пустой) */
 function renderSuggestions(inputEl, suggestionList, isCommaList, containerId) {
   let container = document.getElementById(containerId);
   if (!container) {
@@ -1015,15 +989,21 @@ function renderSuggestions(inputEl, suggestionList, isCommaList, containerId) {
     inputEl.parentElement.appendChild(container);
   }
   const val = inputEl.value;
-  // Для списков через запятую берём часть после последней запятой
   let currentToken = val;
   if (isCommaList && val.includes(',')) {
     currentToken = val.substring(val.lastIndexOf(',') + 1).trim();
   }
   const lower = currentToken.toLowerCase();
+
+  // Если пользователь ещё ничего не напечатал — скрываем подсказки
+  if (!lower) {
+    container.innerHTML = '';
+    return;
+  }
+
   const matches = suggestionList.filter(item =>
-    !lower || item.toLowerCase().includes(lower)
-  ).slice(0, 10); // максимум 10 чипсов
+    item.toLowerCase().includes(lower)
+  ).slice(0, 12);
 
   if (matches.length === 0) {
     container.innerHTML = '';
@@ -1031,7 +1011,7 @@ function renderSuggestions(inputEl, suggestionList, isCommaList, containerId) {
   }
   container.innerHTML = matches.map(m => `<span class="suggestion-chip" data-val="${esc(m)}">${esc(m)}</span>`).join('');
   container.querySelectorAll('.suggestion-chip').forEach(chip => {
-    chip.addEventListener('mousedown', (e) => { // mousedown чтобы не потерять фокус
+    chip.addEventListener('mousedown', (e) => {
       e.preventDefault();
       const valToInsert = chip.dataset.val;
       if (isCommaList) {
@@ -1159,7 +1139,7 @@ function renderForm() {
           <input type="text" id="fName" value="${esc(d.name)}" required />
         </label>
         <label class="field">
-          <span>Группа (базовое имя для вариаций)</span>
+          <span>Истинное имя (базовое имя для вариаций)</span>
           <input type="text" id="fGroupName" value="${esc(d.group_name)}" placeholder="Артурия (если есть Альтер/Лансер)" />
         </label>
         <label class="field">
@@ -1278,7 +1258,6 @@ function renderForm() {
   bindFormEvents();
 }
 
-/* Шаблоны навыков */
 function getSkillTemplates() { return JSON.parse(localStorage.getItem(TEMPLATES_KEY) || '[]'); }
 function saveSkillTemplates(templates) { localStorage.setItem(TEMPLATES_KEY, JSON.stringify(templates)); }
 
@@ -1322,7 +1301,6 @@ window.deleteSkillTemplate = function(idx) {
   toast('Шаблон удалён');
 };
 
-/* Динамические списки */
 function renderSkillsList() {
   const d = state.formData;
   const wrap = $('#skillsList');
@@ -1511,19 +1489,21 @@ function bindFormEvents() {
     el.addEventListener('input', () => { setter(el.value); saveDraft(); });
   });
 
-  // Подсказки для полей
+  // Подсказки — только при вводе (без вызова на focus)
   const sug = getSuggestions();
-  renderSuggestions($('#fTags'), sug.tags, true, 'suggest-tags');
-  $('#fTags').addEventListener('input', () => renderSuggestions($('#fTags'), sug.tags, true, 'suggest-tags'));
-  $('#fTags').addEventListener('focus', () => renderSuggestions($('#fTags'), sug.tags, true, 'suggest-tags'));
-
-  renderSuggestions($('#fAlignment'), sug.alignments, true, 'suggest-alignment');
-  $('#fAlignment').addEventListener('input', () => renderSuggestions($('#fAlignment'), sug.alignments, true, 'suggest-alignment'));
-  $('#fAlignment').addEventListener('focus', () => renderSuggestions($('#fAlignment'), sug.alignments, true, 'suggest-alignment'));
-
-  renderSuggestions($('#fSource'), sug.sources, false, 'suggest-source');
-  $('#fSource').addEventListener('input', () => renderSuggestions($('#fSource'), sug.sources, false, 'suggest-source'));
-  $('#fSource').addEventListener('focus', () => renderSuggestions($('#fSource'), sug.sources, false, 'suggest-source'));
+  const bindSuggestions = (inputId, list, isComma, containerId) => {
+    const inputEl = $(inputId);
+    if (!inputEl) return;
+    inputEl.addEventListener('input', () => renderSuggestions(inputEl, list, isComma, containerId));
+    // Очищаем чипсы, когда поле теряет фокус
+    inputEl.addEventListener('blur', () => {
+      const c = document.getElementById(containerId);
+      if (c) c.innerHTML = '';
+    });
+  };
+  bindSuggestions('#fTags', sug.tags, true, 'suggest-tags');
+  bindSuggestions('#fAlignment', sug.alignments, true, 'suggest-alignment');
+  bindSuggestions('#fSource', sug.sources, false, 'suggest-source');
 
   PARAM_KEYS.forEach(([k]) => {
     const baseInput = $(`[data-param-base="${k}"]`);
@@ -1592,7 +1572,6 @@ function bindFormEvents() {
   });
 }
 
-/* Дублирование / Экспорт / Импорт */
 async function duplicateServant(s) {
   const copy = normalizeServant(s);
   copy.id = genId();
@@ -1641,7 +1620,6 @@ async function handleImportFile(e) {
   showScreen('list');
 }
 
-/* Инициализация */
 async function init() {
   $('#fabAdd').addEventListener('click', () => { state.draftChecked = false; openForm(null); });
   $('#searchInput').addEventListener('input', renderList);
@@ -1657,8 +1635,6 @@ async function init() {
 
   $('#classModalClose').addEventListener('click', () => $('#classModal').style.display = 'none');
   $('#skillTemplatesClose').addEventListener('click', () => $('#skillTemplatesModal').style.display = 'none');
-  $('#variationsClose').addEventListener('click', () => $('#variationsModal').style.display = 'none');
-  $('#variationsModal').addEventListener('click', (e) => { if (e.target === $('#variationsModal')) $('#variationsModal').style.display = 'none'; });
 
   await refreshAll();
   fillFilters();
