@@ -335,14 +335,15 @@
 
 <script>
 /* ============================================================================
-   Fate Servants DB — PWA V7.2
-   - showScreen('list') ДО await refreshAll() (FAB и экран видны сразу)
+   Fate Servants DB — PWA V7.3
+   Чистая сборка: без остатков старой модалки цветов.
+   - showScreen('list') до await refreshAll()
    - openDB() с таймаутом и onblocked
-   - Предзагрузка иконок в фоне, SVG-фолбэк не кэшируется
    - Ручная нормализация, импорт/экспорт в настройках
+   - Иконки классов и UI-иконки с авто-очисткой фона
    ========================================================================== */
 
-const ICONS_VERSION = 'v20';
+const ICONS_VERSION = 'v21';
 
 const DB_NAME = 'fate_servants_db';
 const DB_VERSION = 1;
@@ -354,6 +355,7 @@ const PROCESSED_ICONS_KEY = 'fate_processed_class_icons';
 const UI_ICONS_KEY = 'fate_ui_icons';
 const PROCESSED_UI_ICONS_KEY = 'fate_processed_ui_icons';
 const SETTINGS_KEY = 'fate_settings';
+const COLORS_KEY = 'color_settings';
 
 const STANDARD_CLASSES = ['Сейбер', 'Арчер', 'Лансер', 'Райдер', 'Кастер', 'Ассасин', 'Берсеркер'];
 const EXTRA_CLASS_LABEL = 'Экстра-класс';
@@ -423,6 +425,14 @@ function getSettings() { return JSON.parse(localStorage.getItem(SETTINGS_KEY) ||
 function setSettings(obj) { localStorage.setItem(SETTINGS_KEY, JSON.stringify(obj)); }
 function isAutoNormalize() { const s = getSettings(); return s.autoNormalize !== false; }
 function setAutoNormalize(val) { const s = getSettings(); s.autoNormalize = !!val; setSettings(s); }
+
+/* -------------------- Цвета -------------------- */
+function applyColors() {
+  const settings = JSON.parse(localStorage.getItem(COLORS_KEY) || '{}');
+  if (settings.accent) document.documentElement.style.setProperty('--accent', settings.accent);
+  if (settings.accent2) document.documentElement.style.setProperty('--accent-2', settings.accent2);
+  if (settings.ok) document.documentElement.style.setProperty('--ok', settings.ok);
+}
 
 /* -------------------- Тема -------------------- */
 (function initTheme() {
@@ -1967,14 +1977,14 @@ function renderSettings() {
   `;
 
   const applyColorsToInputs = () => {
-    const settings = JSON.parse(localStorage.getItem('color_settings') || '{}');
+    const settings = JSON.parse(localStorage.getItem(COLORS_KEY) || '{}');
     if (settings.accent) $('#colorAccent').value = settings.accent;
     if (settings.accent2) $('#colorClassSkill').value = settings.accent2;
     if (settings.ok) $('#colorPersonalSkill').value = settings.ok;
   };
   applyColorsToInputs();
   const saveColors = () => {
-    localStorage.setItem('color_settings', JSON.stringify({
+    localStorage.setItem(COLORS_KEY, JSON.stringify({
       accent: $('#colorAccent').value,
       accent2: $('#colorClassSkill').value,
       ok: $('#colorPersonalSkill').value,
@@ -2051,7 +2061,7 @@ function renderSettings() {
   $('#resetSettingsBtn').addEventListener('click', async () => {
     const ok = await confirmDialog('Сбросить все настройки (цвета, иконки, шаблоны)? База слуг не тронется.', 'Сбросить');
     if (!ok) return;
-    localStorage.removeItem('color_settings');
+    localStorage.removeItem(COLORS_KEY);
     localStorage.removeItem(CLASS_ICONS_KEY);
     localStorage.removeItem(PROCESSED_ICONS_KEY);
     localStorage.removeItem(UI_ICONS_KEY);
@@ -2141,7 +2151,7 @@ async function init() {
   $('#openBattleBtn').innerHTML = `${getUiIconHtml('battle')} Оценщик боёв`;
   $('#randomServantBtn').innerHTML = `${getUiIconHtml('random')} Случайный слуга`;
 
-  // 2. Затем — база (с защитой от зависания)
+  // 2. Затем — база
   try {
     await refreshAll();
   } catch (e) {
