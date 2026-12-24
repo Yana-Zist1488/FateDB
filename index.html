@@ -82,9 +82,15 @@
   }
   .suggestion-chip:active { background: var(--accent); color: #111; }
 
+  /* Иконки классов */
   .class-icon { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; flex: 0 0 auto; }
   .class-icon img, .class-icon svg { width: 100%; height: 100%; object-fit: contain; }
   .card .class-icon { margin-right: 4px; }
+
+  /* UI-иконки */
+  .ui-icon { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; flex: 0 0 auto; }
+  .ui-icon img, .ui-icon svg { width: 100%; height: 100%; object-fit: contain; }
+  .btn-icon .ui-icon { width: 26px; height: 26px; }
 
   .list { display: flex; flex-direction: column; gap: 10px; }
   .card {
@@ -102,9 +108,10 @@
   .badge.kind-class { background: rgba(124,92,255,.18); border-color: var(--accent-2); color: var(--accent-2); }
   .badge.kind-personal { background: rgba(63,191,127,.15); border-color: var(--ok); color: var(--ok); }
 
+  /* Плашка класса: иконка СПРАВА от названия */
   .class-badge-wide {
     display: inline-flex; align-items: center; gap: 6px;
-    padding: 6px 14px 6px 8px;
+    padding: 6px 8px 6px 14px;
     background: rgba(201,162,39,.15);
     border: 1px solid var(--accent);
     color: var(--accent);
@@ -142,6 +149,13 @@
   .skill-item:last-child, .np-item:last-child { border-bottom: none; }
   .skill-head, .np-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 4px; }
   .skill-head .name, .np-head .name { font-weight: 700; }
+  /* Оригинальное название NP: крупнее (2/3) и такой же яркости */
+  .np-original {
+    font-size: .95em;
+    color: var(--text);
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
   .detail-actions { display: flex; gap: 8px; }
   .detail-actions .btn { flex: 1; }
 
@@ -217,15 +231,6 @@
   .danger-zone { border-color: var(--danger); }
   .danger-zone h3 { color: var(--danger); }
 
-  .template-item {
-    border: 1px solid var(--border); border-radius: 8px; padding: 10px;
-    display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    background: var(--surface-2);
-  }
-  .template-item .info { flex: 1; min-width: 0; }
-  .template-item .info b { display: block; margin-bottom: 4px; }
-  .template-item .info span { font-size: 0.8rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-
   .variation-card {
     display: flex; align-items: center; gap: 12px; padding: 12px 14px;
     border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
@@ -243,7 +248,6 @@
   .variation-card .meta h3 { margin: 0 0 4px; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .variation-card .meta .sub { font-size: .8rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  /* Оценщик боёв */
   .battle-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; }
   .battle-bar {
     height: 22px; border-radius: 999px; overflow: hidden;
@@ -254,7 +258,6 @@
   .battle-factor { display: flex; justify-content: space-between; font-size: .88rem; padding: 4px 0; border-bottom: 1px dashed var(--border); }
   .battle-factor:last-child { border-bottom: none; }
   .battle-summary { font-size: 1rem; font-weight: 700; text-align: center; }
-  .battle-winner { color: var(--accent); }
 
   @media (min-width: 720px) {
     main { padding: 20px 24px 100px; max-width: 900px; margin: 0 auto; width: 100%; }
@@ -274,7 +277,7 @@
 <header class="topbar">
   <h1 id="appTitle">Fate Servants DB</h1>
   <div class="spacer"></div>
-  <button class="btn-icon btn-ghost" id="settingsBtn" title="Настройки">⚙️</button>
+  <button class="btn-icon btn-ghost" id="settingsBtn" title="Настройки"></button>
   <button class="btn-icon btn-ghost" id="themeBtn" title="Тема">◐</button>
 </header>
 
@@ -296,15 +299,8 @@
     <div class="empty hidden" id="emptyState">База пуста. Нажмите «+».</div>
 
     <div class="form-actions" style="margin-top: 10px;">
-      <button class="btn btn-ghost" id="topExport">⤓ Экспорт JSON</button>
-      <button class="btn btn-ghost" id="topImport">⤒ Импорт JSON</button>
-    </div>
-    <input type="file" id="topImportFile" accept="application/json,.json" class="hidden" />
-
-    <!-- Оценщик и рандом в самом низу главного экрана -->
-    <div class="form-actions" style="margin-top: 4px;">
-      <button class="btn btn-ghost" id="openBattleBtn">⚔️ Оценщик боёв</button>
-      <button class="btn btn-ghost" id="randomServantBtn">🎲 Случайный слуга</button>
+      <button class="btn btn-ghost" id="openBattleBtn">Оценщик боёв</button>
+      <button class="btn btn-ghost" id="randomServantBtn">Случайный слуга</button>
     </div>
   </section>
 
@@ -348,11 +344,12 @@
 
 <script>
 /* ============================================================================
-   Fate Servants DB — PWA V6
-   - Иконки классов + авто-очистка чёрного фона
-   - Title Case нормализация (опция + миграция)
-   - Оценщик боёв (канон-таблица) + альт-параметры
-   - Рандомизатор слуг по фильтрам
+   Fate Servants DB — PWA V7
+   - UI-иконки: настройки, оценщик, рандом, скрытые
+   - Иконка класса справа от названия
+   - Оригинальное название NP крупнее и без дубля
+   - Ручная нормализация (кнопка), без авто-миграции
+   - Импорт/экспорт только в настройках
    ========================================================================== */
 
 const DB_NAME = 'fate_servants_db';
@@ -362,8 +359,9 @@ const DRAFT_KEY = 'fate_servant_draft';
 const TEMPLATES_KEY = 'fate_skill_templates';
 const CLASS_ICONS_KEY = 'fate_class_icons';
 const PROCESSED_ICONS_KEY = 'fate_processed_class_icons';
+const UI_ICONS_KEY = 'fate_ui_icons';
+const PROCESSED_UI_ICONS_KEY = 'fate_processed_ui_icons';
 const SETTINGS_KEY = 'fate_settings';
-const MIGRATION_KEY = 'fate_v6_migrated';
 
 const STANDARD_CLASSES = ['Сейбер', 'Арчер', 'Лансер', 'Райдер', 'Кастер', 'Ассасин', 'Берсеркер'];
 const EXTRA_CLASS_LABEL = 'Экстра-класс';
@@ -382,7 +380,6 @@ const CLASS_DESCRIPTIONS = {
   'Берсеркер': 'Безумные воины, жертвующие рассудком ради колоссальной физической мощи и ярости. Опасны в лоб, но плохо контролируемы и уязвимы к тактике.'
 };
 
-/* Встроенные SVG-иконки (fallback) */
 const CLASS_ICONS_SVG = {
   'Сейбер': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><polygon points="50,4 96,50 50,96 4,50" fill="#c9a227" stroke="#e8d38a" stroke-width="3"/><polygon points="50,14 86,50 50,86 14,50" fill="#6b4f1d"/><path d="M50 22 L56 36 L56 64 L61 70 L64 78 L56 78 L56 88 L44 88 L44 78 L36 78 L39 70 L44 64 L44 36 Z" fill="#fff3c4" stroke="#3a2a10" stroke-width="1.5"/></svg>`,
   'Арчер': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><polygon points="50,4 96,50 50,96 4,50" fill="#c9a227" stroke="#e8d38a" stroke-width="3"/><polygon points="50,14 86,50 50,86 14,50" fill="#6b4f1d"/><path d="M38 20 C30 50 30 50 38 80 L44 80 C39 50 39 50 44 20 Z" fill="#fff3c4" stroke="#3a2a10" stroke-width="1.5"/><line x1="25" y1="50" x2="78" y2="50" stroke="#fff3c4" stroke-width="4"/><polygon points="80,50 70,44 70,56" fill="#fff3c4" stroke="#3a2a10" stroke-width="1.5"/></svg>`,
@@ -391,6 +388,22 @@ const CLASS_ICONS_SVG = {
   'Кастер': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><polygon points="50,4 96,50 50,96 4,50" fill="#c9a227" stroke="#e8d38a" stroke-width="3"/><polygon points="50,14 86,50 50,86 14,50" fill="#6b4f1d"/><line x1="26" y1="74" x2="66" y2="34" stroke="#fff3c4" stroke-width="5"/><circle cx="70" cy="30" r="14" fill="#fff3c4" stroke="#3a2a10" stroke-width="1.5"/><polygon points="70,16 73,26 83,26 75,32 78,42 70,36 62,42 65,32 57,26 67,26" fill="#6b4f1d"/></svg>`,
   'Ассасин': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><polygon points="50,4 96,50 50,96 4,50" fill="#c9a227" stroke="#e8d38a" stroke-width="3"/><polygon points="50,14 86,50 50,86 14,50" fill="#6b4f1d"/><path d="M34 38 C34 28 66 28 66 38 L64 62 C60 72 56 76 50 78 C44 76 40 72 36 62 Z" fill="#fff3c4" stroke="#3a2a10" stroke-width="1.5"/><circle cx="42" cy="48" r="3" fill="#6b4f1d"/><circle cx="58" cy="48" r="3" fill="#6b4f1d"/><rect x="47" y="54" width="6" height="4" fill="#6b4f1d"/><path d="M42 68 L46 74 L50 68 L54 74 L58 68" stroke="#3a2a10" stroke-width="2" fill="none"/></svg>`,
   'Берсеркер': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><polygon points="50,4 96,50 50,96 4,50" fill="#c9a227" stroke="#e8d38a" stroke-width="3"/><polygon points="50,14 86,50 50,86 14,50" fill="#6b4f1d"/><path d="M30 30 C40 24 48 30 50 34 C52 30 60 24 70 30 L74 48 C70 56 66 60 60 64 L64 74 L52 70 L50 78 L48 70 L36 74 L40 64 C34 60 30 56 26 48 Z" fill="#fff3c4" stroke="#3a2a10" stroke-width="1.5"/><path d="M40 46 L44 52 M60 46 L56 52" stroke="#3a2a10" stroke-width="2"/></svg>`,
+};
+
+/* UI-иконки (fallback) */
+const UI_ICONS_SVG = {
+  settings: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+  battle: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" y1="14" x2="9" y2="18"/><line x1="7" y1="17" x2="4" y2="20"/><line x1="3" y1="19" x2="5" y2="21"/></svg>`,
+  random: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.5" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.5" fill="currentColor" stroke="none"/></svg>`,
+  hidden: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`,
+};
+
+const UI_ICON_KEYS = ['settings', 'battle', 'random', 'hidden'];
+const UI_ICON_LABELS = {
+  settings: 'Настройки',
+  battle: 'Оценщик боёв',
+  random: 'Случайный слуга',
+  hidden: 'Скрытые слуги',
 };
 
 /* -------------------- Утилиты -------------------- */
@@ -421,22 +434,11 @@ function confirmDialog(text, okLabel = 'ОК') {
 $('#modalOk').addEventListener('click', () => { $('#modal').style.display = 'none'; modalResolver && modalResolver(true); });
 $('#modalCancel').addEventListener('click', () => { $('#modal').style.display = 'none'; modalResolver && modalResolver(false); });
 
-/* -------------------- Настройки (глобальные флаги) -------------------- */
-function getSettings() {
-  return JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
-}
-function setSettings(obj) {
-  localStorage.setItem(SETTINGS_KEY, JSON.stringify(obj));
-}
-function isAutoNormalize() {
-  const s = getSettings();
-  return s.autoNormalize !== false; // по умолчанию true
-}
-function setAutoNormalize(val) {
-  const s = getSettings();
-  s.autoNormalize = !!val;
-  setSettings(s);
-}
+/* -------------------- Настройки -------------------- */
+function getSettings() { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); }
+function setSettings(obj) { localStorage.setItem(SETTINGS_KEY, JSON.stringify(obj)); }
+function isAutoNormalize() { const s = getSettings(); return s.autoNormalize !== false; }
+function setAutoNormalize(val) { const s = getSettings(); s.autoNormalize = !!val; setSettings(s); }
 
 /* -------------------- Тема -------------------- */
 (function initTheme() {
@@ -448,7 +450,7 @@ function setAutoNormalize(val) {
   });
 })();
 
-/* -------------------- Нормализация Title Case -------------------- */
+/* -------------------- Нормализация -------------------- */
 const LOWERCASE_WORDS = new Set([
   'из','в','на','и','или','с','к','по','для','от','до','не','но','а','о','у','за','под','над','при','про','без','через','между','во','со','ко'
 ]);
@@ -458,11 +460,10 @@ function toTitleCase(str) {
   if (!s) return s;
   const parts = s.split(/\s+/);
   return parts.map((word, idx) => {
-    // Аббревиатуры: всё в верхнем регистре и длина 2..5 — не трогаем
     if (/^[A-ZА-ЯЁ]{2,5}$/.test(word)) return word;
     const lower = word.toLowerCase();
     if (idx > 0 && LOWERCASE_WORDS.has(lower)) return lower;
-    return lower.split('-').map((part, i) => {
+    return lower.split('-').map((part) => {
       if (!part) return part;
       if (/^[A-ZА-ЯЁ]{2,5}$/.test(part)) return part;
       return part.charAt(0).toUpperCase() + part.slice(1);
@@ -480,79 +481,67 @@ function normalizeServantFields(s) {
   s.tags = normalizeStringList(s.tags);
   s.alignment = normalizeStringList(s.alignment);
   if (s.source) s.source = toTitleCase(s.source);
-  if (s.noble_phantasms) {
-    s.noble_phantasms.forEach(np => {
-      if (np.type) np.type = toTitleCase(np.type);
-    });
-  }
-  // Экстра-класс: если class не стандартный — тоже Title Case
-  if (s.class && !STANDARD_CLASSES.includes(s.class)) {
-    s.class = toTitleCase(s.class);
-  }
+  if (s.noble_phantasms) s.noble_phantasms.forEach(np => { if (np.type) np.type = toTitleCase(np.type); });
+  if (s.class && !STANDARD_CLASSES.includes(s.class)) s.class = toTitleCase(s.class);
   return s;
 }
 
-/* Схлопывание дубликатов по регистру */
 function dedupeListByCanon(arr) {
   const map = new Map();
-  arr.forEach(x => {
-    const key = x.toLowerCase();
-    if (!map.has(key)) map.set(key, x);
-  });
+  arr.forEach(x => { const key = x.toLowerCase(); if (!map.has(key)) map.set(key, x); });
   return Array.from(map.values());
 }
 
-/* -------------------- Иконки классов (с авто-очисткой) -------------------- */
-function getCustomClassIcons() {
-  return JSON.parse(localStorage.getItem(CLASS_ICONS_KEY) || '{}');
-}
-function getProcessedIcons() {
-  return JSON.parse(localStorage.getItem(PROCESSED_ICONS_KEY) || '{}');
-}
+/* -------------------- Иконки классов -------------------- */
+function getCustomClassIcons() { return JSON.parse(localStorage.getItem(CLASS_ICONS_KEY) || '{}'); }
+function getProcessedIcons() { return JSON.parse(localStorage.getItem(PROCESSED_ICONS_KEY) || '{}'); }
 
 function getClassIconHtml(className, extraClass = '') {
   if (!className) return '';
   const custom = getCustomClassIcons()[className];
-  if (custom) {
-    return `<span class="class-icon ${extraClass}"><img src="${custom}" alt="${esc(className)}"></span>`;
-  }
+  if (custom) return `<span class="class-icon ${extraClass}"><img src="${custom}" alt="${esc(className)}"></span>`;
+  const cache = getProcessedIcons();
+  if (cache[className]) return `<span class="class-icon ${extraClass}"><img src="${cache[className]}" alt="${esc(className)}"></span>`;
+  const svg = CLASS_ICONS_SVG[className];
+  if (svg) return `<span class="class-icon ${extraClass}">${svg}</span>`;
+  return `<span class="class-icon ${extraClass}">✨</span>`;
+}
+
+async function preloadStandardIcons() {
   const latinMap = {
     'Сейбер': 'saber', 'Арчер': 'archer', 'Лансер': 'lancer',
     'Райдер': 'rider', 'Кастер': 'caster', 'Ассасин': 'assassin', 'Берсеркер': 'berserker'
   };
-  if (latinMap[className]) {
-    const cache = getProcessedIcons();
-    if (cache[className]) {
-      return `<span class="class-icon ${extraClass}"><img src="${cache[className]}" alt="${esc(className)}"></span>`;
-    }
-    // Попробуем загрузить PNG и очистить фон (асинхронно, с обновлением)
-    const file = `icons/${latinMap[className]}.png`;
-    const tempImg = new Image();
-    tempImg.onload = () => {
-      const c = document.createElement('canvas');
-      c.width = tempImg.width; c.height = tempImg.height;
-      const ctx = c.getContext('2d');
-      ctx.drawImage(tempImg, 0, 0);
-      const id = ctx.getImageData(0, 0, c.width, c.height);
-      const d = id.data;
-      const th = 45;
-      for (let i = 0; i < d.length; i += 4) {
-        if (d[i] < th && d[i+1] < th && d[i+2] < th) d[i+3] = 0;
-      }
-      ctx.putImageData(id, 0, 0);
-      const cleaned = c.toDataURL('image/png');
-      const curCache = getProcessedIcons();
-      curCache[className] = cleaned;
-      localStorage.setItem(PROCESSED_ICONS_KEY, JSON.stringify(curCache));
-      refreshAllClassIcons();
-    };
-    tempImg.onerror = () => {};
-    tempImg.src = file;
-
-    const svg = CLASS_ICONS_SVG[className] || '';
-    return `<span class="class-icon ${extraClass}"><img src="${file}" alt="${esc(className)}" onerror="this.onerror=null; this.outerHTML='${svg.replace(/'/g, "\\'")}'"></span>`;
-  }
-  return `<span class="class-icon ${extraClass}">✨</span>`;
+  const cache = getProcessedIcons();
+  const promises = Object.keys(latinMap).map(cls => {
+    if (cache[cls]) return Promise.resolve();
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = img.width; c.height = img.height;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        const id = ctx.getImageData(0, 0, c.width, c.height);
+        const d = id.data;
+        const th = 45;
+        for (let i = 0; i < d.length; i += 4) {
+          if (d[i] < th && d[i+1] < th && d[i+2] < th) d[i+3] = 0;
+        }
+        ctx.putImageData(id, 0, 0);
+        cache[cls] = c.toDataURL('image/png');
+        resolve();
+      };
+      img.onerror = () => {
+        const svg = CLASS_ICONS_SVG[cls];
+        if (svg) cache[cls] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        resolve();
+      };
+      img.src = `icons/${latinMap[cls]}.png`;
+    });
+  });
+  await Promise.all(promises);
+  localStorage.setItem(PROCESSED_ICONS_KEY, JSON.stringify(cache));
 }
 
 function refreshAllClassIcons() {
@@ -560,6 +549,53 @@ function refreshAllClassIcons() {
   else if (state.view === 'detail' && state.currentId) {
     dbGet(state.currentId).then(s => { if (s) renderDetail(s); });
   }
+}
+
+/* -------------------- UI-иконки -------------------- */
+function getCustomUiIcons() { return JSON.parse(localStorage.getItem(UI_ICONS_KEY) || '{}'); }
+function getProcessedUiIcons() { return JSON.parse(localStorage.getItem(PROCESSED_UI_ICONS_KEY) || '{}'); }
+
+function getUiIconHtml(key, extraClass = '') {
+  const custom = getCustomUiIcons()[key];
+  if (custom) return `<span class="ui-icon ${extraClass}"><img src="${custom}" alt=""></span>`;
+  const cache = getProcessedUiIcons();
+  if (cache[key]) return `<span class="ui-icon ${extraClass}"><img src="${cache[key]}" alt=""></span>`;
+  const svg = UI_ICONS_SVG[key];
+  if (svg) return `<span class="ui-icon ${extraClass}">${svg}</span>`;
+  return '';
+}
+
+async function preloadUiIcons() {
+  const cache = getProcessedUiIcons();
+  const promises = UI_ICON_KEYS.map(key => {
+    if (cache[key]) return Promise.resolve();
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = img.width; c.height = img.height;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        const id = ctx.getImageData(0, 0, c.width, c.height);
+        const d = id.data;
+        const th = 45;
+        for (let i = 0; i < d.length; i += 4) {
+          if (d[i] < th && d[i+1] < th && d[i+2] < th) d[i+3] = 0;
+        }
+        ctx.putImageData(id, 0, 0);
+        cache[key] = c.toDataURL('image/png');
+        resolve();
+      };
+      img.onerror = () => {
+        const svg = UI_ICONS_SVG[key];
+        if (svg) cache[key] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        resolve();
+      };
+      img.src = `ui/${key}.png`;
+    });
+  });
+  await Promise.all(promises);
+  localStorage.setItem(PROCESSED_UI_ICONS_KEY, JSON.stringify(cache));
 }
 
 /* -------------------- Модалка класса -------------------- */
@@ -582,13 +618,11 @@ function showClassModal(className) {
       $('#classModalDesc').textContent = editArea.value.trim() || 'Описание пустое.';
       toast('Описание класса сохранено');
     });
-  } else {
-    editWrap.classList.add('hidden');
-  }
+  } else editWrap.classList.add('hidden');
   $('#classModal').style.display = 'flex';
 }
 
-/* -------------------- Сжатие и очистка картинок -------------------- */
+/* -------------------- Сжатие и очистка -------------------- */
 function compressImage(file, maxWidth, maxHeight, callback) {
   const reader = new FileReader();
   reader.onload = (e) => {
@@ -750,7 +784,6 @@ function normalizeServant(raw) {
     name_original: String(np.name_original || ''), type: String(np.type || ''),
     rank: String(np.rank || ''), effect: String(np.effect || ''),
   })) : [];
-  // Нормализация полей (если включена опция)
   normalizeServantFields(s);
   return s;
 }
@@ -781,7 +814,7 @@ function showScreen(name, title = '') {
   else if (name === 'variations') $('#appTitle').textContent = title || 'Вариации';
   else if (name === 'settings') $('#appTitle').textContent = 'Настройки';
   else if (name === 'hidden') $('#appTitle').textContent = 'Скрытые слуги';
-  else if (name === 'battle') $('#appTitle').textContent = '⚔️ Оценщик боёв';
+  else if (name === 'battle') $('#appTitle').textContent = 'Оценщик боёв';
   $('main').scrollTop = 0;
 }
 
@@ -790,37 +823,41 @@ async function refreshAll() {
   state.all.sort((a, b) => a.name.localeCompare(b.name, 'ru'));
 }
 
-/* -------------------- Авто-миграция V6 -------------------- */
-async function runV6Migration() {
-  if (localStorage.getItem(MIGRATION_KEY)) return;
+/* -------------------- Ручная нормализация -------------------- */
+async function runManualNormalization() {
   if (!isAutoNormalize()) {
-    localStorage.setItem(MIGRATION_KEY, 'skipped');
+    toast('Включите «Автонормализация (Title Case)» в настройках');
     return;
   }
   const all = await dbGetAll();
-  if (!all.length) { localStorage.setItem(MIGRATION_KEY, 'done'); return; }
-  let changed = 0;
+  if (!all.length) { toast('База пуста'); return; }
+  const ok = await confirmDialog(
+    'Перед нормализацией рекомендуется сделать экспорт JSON (на случай отката). Продолжить?',
+    'Нормализовать'
+  );
+  if (!ok) return;
+  let changed = 0, errors = 0;
   for (const s of all) {
-    const before = JSON.stringify({
-      tags: s.tags, alignment: s.alignment, source: s.source,
-      npTypes: (s.noble_phantasms || []).map(n => n.type),
-      cls: s.class
-    });
-    const normalized = normalizeServant(s);
-    const after = JSON.stringify({
-      tags: normalized.tags, alignment: normalized.alignment, source: normalized.source,
-      npTypes: (normalized.noble_phantasms || []).map(n => n.type),
-      cls: normalized.class
-    });
-    if (before !== after) {
-      await dbPut(normalized);
-      changed++;
-    }
+    try {
+      const originalId = s.id;
+      const before = JSON.stringify({
+        tags: s.tags, alignment: s.alignment, source: s.source,
+        npTypes: (s.noble_phantasms || []).map(n => n.type), cls: s.class
+      });
+      const normalized = normalizeServant(s);
+      normalized.id = originalId;
+      const after = JSON.stringify({
+        tags: normalized.tags, alignment: normalized.alignment, source: normalized.source,
+        npTypes: (normalized.noble_phantasms || []).map(n => n.type), cls: normalized.class
+      });
+      if (before !== after) { await dbPut(normalized); changed++; }
+    } catch (err) { console.warn('Ошибка нормализации', s && s.id, err); errors++; }
   }
-  localStorage.setItem(MIGRATION_KEY, 'done');
-  if (changed > 0) {
-    toast(`Нормализация V6: обновлено записей — ${changed}`);
-  }
+  await refreshAll();
+  fillFilters();
+  renderList();
+  if (state.view === 'settings') renderSettings();
+  toast(errors > 0 ? `Нормализация: обновлено ${changed}, ошибок ${errors}` : `Нормализация: обновлено ${changed}`);
 }
 
 /* -------------------- Фильтры / список -------------------- */
@@ -870,7 +907,6 @@ function getFilteredServants() {
   const fSource = $('#filterSource').value;
   const fTag = $('#filterTag').value;
   const sortBy = $('#sortSelect').value;
-
   let filtered = state.all.filter((s) => {
     if (s.is_hidden) return false;
     if (fClass && s.class !== fClass) return false;
@@ -878,12 +914,8 @@ function getFilteredServants() {
     if (fTag && (!s.tags || !s.tags.includes(fTag))) return false;
     return matchesQuery(s, q);
   });
-
   if (sortBy === 'class') {
-    filtered.sort((a, b) => {
-      const c = compareByClass(a, b);
-      return c !== 0 ? c : a.name.localeCompare(b.name, 'ru');
-    });
+    filtered.sort((a, b) => { const c = compareByClass(a, b); return c !== 0 ? c : a.name.localeCompare(b.name, 'ru'); });
   } else {
     filtered.sort((a, b) => a.name.localeCompare(b.name, 'ru'));
   }
@@ -892,14 +924,12 @@ function getFilteredServants() {
 
 function renderList() {
   const filtered = getFilteredServants();
-
   const groups = new Map();
   filtered.forEach((s) => {
     const key = s.group_name ? 'g:' + s.group_name : 's:' + s.id;
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(s);
   });
-
   const list = $('#servantList');
   list.innerHTML = '';
   const empty = $('#emptyState');
@@ -909,7 +939,6 @@ function renderList() {
     return;
   }
   empty.classList.add('hidden');
-
   const frag = document.createDocumentFragment();
   const groupedEntries = [];
   const singleEntries = [];
@@ -917,7 +946,6 @@ function renderList() {
     if (servants.length > 1) groupedEntries.push(servants);
     else singleEntries.push(servants[0]);
   });
-
   groupedEntries.forEach((servants) => {
     const groupName = servants[0].group_name;
     const card = document.createElement('div');
@@ -936,7 +964,6 @@ function renderList() {
     card.addEventListener('click', () => openVariationsScreen(groupName, servants));
     frag.appendChild(card);
   });
-
   singleEntries.forEach((s) => {
     const card = document.createElement('div');
     card.className = 'card';
@@ -955,7 +982,6 @@ function renderList() {
     card.addEventListener('click', () => openDetail(s.id));
     frag.appendChild(card);
   });
-
   list.appendChild(frag);
 }
 
@@ -1028,17 +1054,24 @@ function renderDetail(s) {
       ${sk.description ? `<p style="margin:0;color:var(--muted);font-size:.9rem;white-space:pre-wrap;">${esc(sk.description)}</p>` : ''}
     </div>`).join('') : '<p style="color:var(--muted);margin:0;">Нет данных</p>';
 
-  const npHtml = s.noble_phantasms.length ? s.noble_phantasms.map((np) => `
-    <div class="np-item">
-      <div class="np-head">
-        ${np.label ? `<span class="badge">${esc(np.label)}</span>` : ''}
-        <span class="name">${esc(np.name_ru || np.name_original || '—')}</span>
-        ${np.rank ? `<span class="badge">${esc(np.rank)}</span>` : ''}
-      </div>
-      ${np.name_original ? `<div style="font-size:.8rem;color:var(--muted);margin-bottom:4px;">${esc(np.name_original)}</div>` : ''}
-      ${np.type ? `<div style="font-size:.8rem;color:var(--muted);margin-bottom:4px;">Тип: ${esc(np.type)}</div>` : ''}
-      ${np.effect ? `<div style="margin-top:8px; font-size:.95rem; white-space: pre-wrap; line-height: 1.6;">${esc(np.effect)}</div>` : ''}
-    </div>`).join('') : '<p style="color:var(--muted);margin:0;">Нет данных</p>';
+  /* NP: если name_ru пусто — оригинал показываем как основной заголовок, и не дублируем снизу */
+  const npHtml = s.noble_phantasms.length ? s.noble_phantasms.map((np) => {
+    const hasRu = !!(np.name_ru && np.name_ru.trim());
+    const hasOrig = !!(np.name_original && np.name_original.trim());
+    const title = hasRu ? np.name_ru : (hasOrig ? np.name_original : '—');
+    const originalLine = (hasRu && hasOrig) ? `<div class="np-original">${esc(np.name_original)}</div>` : '';
+    return `
+      <div class="np-item">
+        <div class="np-head">
+          ${np.label ? `<span class="badge">${esc(np.label)}</span>` : ''}
+          <span class="name">${esc(title)}</span>
+          ${np.rank ? `<span class="badge">${esc(np.rank)}</span>` : ''}
+        </div>
+        ${originalLine}
+        ${np.type ? `<div style="font-size:.8rem;color:var(--muted);margin-bottom:4px;">Тип: ${esc(np.type)}</div>` : ''}
+        ${np.effect ? `<div style="margin-top:8px; font-size:.95rem; white-space: pre-wrap; line-height: 1.6;">${esc(np.effect)}</div>` : ''}
+      </div>`;
+  }).join('') : '<p style="color:var(--muted);margin:0;">Нет данных</p>';
 
   const chips = (arr) => arr.length
     ? `<div class="chips">${arr.map((x) => `<span class="badge">${esc(x)}</span>`).join('')}</div>`
@@ -1055,7 +1088,7 @@ function renderDetail(s) {
       <div class="kv"><b>Имя</b><span>${esc(s.name)}</span></div>
       ${s.group_name ? `<div class="kv"><b>Истинное имя</b><span>${esc(s.group_name)}</span></div>` : ''}
       <div class="kv"><b>Класс</b>
-        <span class="class-badge-wide" id="detailClassBadge">${classIcon}${esc(s.class)}</span>
+        <span class="class-badge-wide" id="detailClassBadge">${esc(s.class)}${classIcon}</span>
       </div>
       <div class="kv"><b>Источник</b><span>${esc(s.source || '—')}</span></div>
       <div class="kv"><b>Прозвища</b><span style="flex:1">${chips(s.aliases)}</span></div>
@@ -1467,7 +1500,6 @@ function renderForm() {
       <div class="hint">Черновик автосохраняется в localStorage при вводе.</div>
     </form>
   `;
-
   bindFormEvents();
 }
 
@@ -1555,11 +1587,7 @@ function renderNpList() {
 function bindSkillEvents() {
   const d = state.formData;
   $$('#skillsList [data-skill-kind]').forEach((el) => {
-    el.addEventListener('change', () => {
-      const i = +el.dataset.skillKind;
-      d.skills[i].kind = el.value;
-      saveDraft();
-    });
+    el.addEventListener('change', () => { d.skills[+el.dataset.skillKind].kind = el.value; saveDraft(); });
   });
   ['name', 'rank', 'desc'].forEach((field) => {
     $$(`#skillsList [data-skill-${field}]`).forEach((el) => {
@@ -1572,11 +1600,7 @@ function bindSkillEvents() {
     });
   });
   $$('#skillsList [data-skill-remove]').forEach((el) => {
-    el.addEventListener('click', () => {
-      d.skills.splice(+el.dataset.skillRemove, 1);
-      renderSkillsList();
-      saveDraft();
-    });
+    el.addEventListener('click', () => { d.skills.splice(+el.dataset.skillRemove, 1); renderSkillsList(); saveDraft(); });
   });
 }
 
@@ -1594,19 +1618,12 @@ function bindNpEvents() {
       });
       if (attr === 'type') {
         el.addEventListener('input', () => renderSuggestions(el, sug.npTypes, false, 'suggest-np-type-' + el.dataset.npType));
-        el.addEventListener('blur', () => {
-          const c = document.getElementById('suggest-np-type-' + el.dataset.npType);
-          if (c) c.innerHTML = '';
-        });
+        el.addEventListener('blur', () => { const c = document.getElementById('suggest-np-type-' + el.dataset.npType); if (c) c.innerHTML = ''; });
       }
     });
   });
   $$('#npList [data-np-remove]').forEach((el) => {
-    el.addEventListener('click', () => {
-      d.noble_phantasms.splice(+el.dataset.npRemove, 1);
-      renderNpList();
-      saveDraft();
-    });
+    el.addEventListener('click', () => { d.noble_phantasms.splice(+el.dataset.npRemove, 1); renderNpList(); saveDraft(); });
   });
 }
 
@@ -1619,8 +1636,7 @@ function bindFormEvents() {
   syncExtraVisibility();
   classSelect.addEventListener('change', () => {
     d.class = classSelect.value === EXTRA_CLASS_LABEL ? extraInput.value.trim() : classSelect.value;
-    syncExtraVisibility();
-    saveDraft();
+    syncExtraVisibility(); saveDraft();
   });
   extraInput.addEventListener('input', () => {
     if (classSelect.value === EXTRA_CLASS_LABEL) { d.class = extraInput.value.trim(); saveDraft(); }
@@ -1628,15 +1644,12 @@ function bindFormEvents() {
 
   const handleImageUpload = (inputId, previewId, maxW, maxH, field) => {
     $(`#${inputId}`).addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
+      const file = e.target.files[0]; if (!file) return;
       compressImage(file, maxW, maxH, (base64) => {
         d[field] = base64;
         const img = $(`#${previewId}`);
-        img.src = base64;
-        img.classList.add('show');
-        saveDraft();
-        toast('Картинка загружена');
+        img.src = base64; img.classList.add('show');
+        saveDraft(); toast('Картинка загружена');
       });
     });
   };
@@ -1658,8 +1671,7 @@ function bindFormEvents() {
     ['#fNotes', (v) => (d.notes = v)],
   ];
   simpleBindings.forEach(([sel, setter]) => {
-    const el = $(sel);
-    if (!el) return;
+    const el = $(sel); if (!el) return;
     el.addEventListener('input', () => { setter(el.value); saveDraft(); });
   });
 
@@ -1667,13 +1679,9 @@ function bindFormEvents() {
 
   const sug = getSuggestions();
   const bindSuggestions = (inputId, list, isComma, containerId) => {
-    const inputEl = $(inputId);
-    if (!inputEl) return;
+    const inputEl = $(inputId); if (!inputEl) return;
     inputEl.addEventListener('input', () => renderSuggestions(inputEl, list, isComma, containerId));
-    inputEl.addEventListener('blur', () => {
-      const c = document.getElementById(containerId);
-      if (c) c.innerHTML = '';
-    });
+    inputEl.addEventListener('blur', () => { const c = document.getElementById(containerId); if (c) c.innerHTML = ''; });
   };
   bindSuggestions('#fTags', sug.tags, true, 'suggest-tags');
   bindSuggestions('#fAlignment', sug.alignments, true, 'suggest-alignment');
@@ -1693,16 +1701,8 @@ function bindFormEvents() {
     });
   });
 
-  $('#addSkill').addEventListener('click', () => {
-    d.skills.push({ kind: 'class', name: '', rank: '', description: '' });
-    renderSkillsList();
-    saveDraft();
-  });
-  $('#addNp').addEventListener('click', () => {
-    d.noble_phantasms.push({ label: '', name_ru: '', name_original: '', type: '', rank: '', effect: '' });
-    renderNpList();
-    saveDraft();
-  });
+  $('#addSkill').addEventListener('click', () => { d.skills.push({ kind: 'class', name: '', rank: '', description: '' }); renderSkillsList(); saveDraft(); });
+  $('#addNp').addEventListener('click', () => { d.noble_phantasms.push({ label: '', name_ru: '', name_original: '', type: '', rank: '', effect: '' }); renderNpList(); saveDraft(); });
 
   bindSkillEvents();
   bindNpEvents();
@@ -1722,7 +1722,6 @@ function bindFormEvents() {
     if (!d.class) { toast('Выберите класс'); return; }
     const toSave = normalizeServant(d);
     if (state.currentId) toSave.id = state.currentId;
-    // Схлопывание дубликатов по регистру
     toSave.tags = dedupeListByCanon(toSave.tags);
     toSave.alignment = dedupeListByCanon(toSave.alignment);
     await dbPut(toSave);
@@ -1785,7 +1784,7 @@ async function handleImportFile(e) {
   showScreen('list');
 }
 
-/* -------------------- Рандомизатор -------------------- */
+/* -------------------- Рандом -------------------- */
 function pickRandomServant() {
   const filtered = getFilteredServants();
   if (filtered.length === 0) { toast('Нет слуг для выбора'); return; }
@@ -1795,7 +1794,6 @@ function pickRandomServant() {
 }
 
 /* -------------------- Оценщик боёв -------------------- */
-/* Канон-таблица: A=50, B=40, C=30, D=20, E=10; плюсы: + ×2, ++ ×3, +++ ×4; EX=100 (база) */
 const RANK_VALUES = { 'E': 10, 'D': 20, 'C': 30, 'B': 40, 'A': 50 };
 const PLUS_MULT = { '': 1, '+': 2, '++': 3, '+++': 4 };
 
@@ -1804,12 +1802,9 @@ function rankToValue(rankStr) {
   const clean = String(rankStr).trim().toUpperCase();
   if (clean === 'EX') return 100;
   if (clean === 'E-') return 5;
-  // Найдём букву и плюсы
   const m = clean.match(/^([ABCDE])(\+{0,3})$/);
   if (!m) return 0;
-  const base = RANK_VALUES[m[1]] || 0;
-  const mult = PLUS_MULT[m[2]] || 1;
-  return base * mult;
+  return (RANK_VALUES[m[1]] || 0) * (PLUS_MULT[m[2]] || 1);
 }
 
 function getParamValueForBattle(s, key, useAlt) {
@@ -1820,49 +1815,36 @@ function getParamValueForBattle(s, key, useAlt) {
 }
 
 function calcServantBattleScore(s, useAlt, opponent) {
-  // 1. Параметры
   const paramKeys = ['strength', 'endurance', 'agility', 'mana', 'luck', 'np'];
   let paramSum = 0;
-  const paramDetail = {};
-  paramKeys.forEach(k => {
-    const v = getParamValueForBattle(s, k, useAlt);
-    paramDetail[k] = v;
-    paramSum += v;
-  });
+  paramKeys.forEach(k => { paramSum += getParamValueForBattle(s, k, useAlt); });
 
-  // 2. Навыки
   let skillSum = 0;
   (s.skills || []).forEach(sk => {
     const rv = rankToValue(sk.rank);
-    const weight = sk.kind === 'personal' ? 1.2 : 1.0;
-    skillSum += rv * weight;
+    skillSum += rv * (sk.kind === 'personal' ? 1.2 : 1.0);
   });
 
-  // 3. NP
   let npSum = 0;
   (s.noble_phantasms || []).forEach(np => {
     const rv = rankToValue(np.rank);
     let bonus = 1.0;
     const t = (np.type || '').toLowerCase();
-    if (t.includes('анти-армия') || t.includes('анти-арми')) bonus = 1.2;
+    if (t.includes('анти-армия')) bonus = 1.2;
     if (t.includes('анти-крепость')) bonus = 1.2;
     if (t.includes('анти-мир') || t.includes('анти-гора')) bonus = 1.4;
     if (t.includes('анти-магия') && opponent.class === 'Кастер') bonus *= 1.3;
-    if (t.includes('на себя')) bonus *= 0.9; // бонус к выживанию, не к атаке
+    if (t.includes('на себя')) bonus *= 0.9;
     npSum += rv * bonus;
   });
 
-  // 4. Натуральные враги (по имени/прозвищу/классу оппонента)
   let enemyBonus = 0;
   const oppNames = [opponent.name, ...(opponent.aliases || []), opponent.class].filter(Boolean).map(x => x.toLowerCase());
   (s.natural_enemy || []).forEach(en => {
     const e = en.toLowerCase();
-    if (oppNames.some(n => n && (n.includes(e) || e.includes(n)))) {
-      enemyBonus += 15;
-    }
+    if (oppNames.some(n => n && (n.includes(e) || e.includes(n)))) enemyBonus += 15;
   });
 
-  // 5. Классовые модификаторы (упрощённый треугольник)
   let classBonus = 0;
   const c1 = s.class, c2 = opponent.class;
   if (c1 === 'Сейбер' && c2 === 'Лансер') classBonus += 5;
@@ -1870,29 +1852,20 @@ function calcServantBattleScore(s, useAlt, opponent) {
   if (c1 === 'Арчер' && c2 === 'Сейбер') classBonus += 5;
   if (c1 === 'Ассасин' && c2 === 'Кастер') classBonus += 8;
   if (c1 === 'Кастер' && (c2 === 'Сейбер' || c2 === 'Лансер')) classBonus -= 5;
-  if (c1 === 'Берсеркер') classBonus += 3; // агрессия
+  if (c1 === 'Берсеркер') classBonus += 3;
 
   const total = paramSum + skillSum * 0.5 + npSum * 0.5 + enemyBonus + classBonus;
-
-  return {
-    total,
-    params: paramSum,
-    skills: skillSum,
-    np: npSum,
-    enemyBonus,
-    classBonus,
-    paramDetail
-  };
+  return { total, params: paramSum, skills: skillSum, np: npSum, enemyBonus, classBonus };
 }
 
 function renderBattleScreen() {
   const sec = $('#screen-battle');
-  const all = state.all; // можно и скрытых
+  const all = state.all;
   const options = all.map(s => `<option value="${s.id}">${esc(s.name)} (${esc(s.class)})</option>`).join('');
   sec.innerHTML = `
     <div class="detail-section">
-      <h3>⚔️ Оценщик боёв</h3>
-      <div class="hint">Эвристическая оценка на основе параметров, навыков и фантазмов. Не учитывает сюжетные способности.</div>
+      <h3>Оценщик боёв</h3>
+      <div class="hint">Эвристическая оценка на основе параметров, навыков и фантазмов.</div>
       <div class="battle-row" style="margin-top:10px;">
         <label class="field" style="flex:1">
           <span>Слуга 1</span>
@@ -1906,11 +1879,11 @@ function renderBattleScreen() {
       <div class="form-row" style="margin-top:8px;">
         <label class="field" style="flex-direction:row;align-items:center;gap:8px;">
           <span class="switch"><input type="checkbox" id="battleAltA"><span class="slider"></span></span>
-          <span>Учитывать альт-параметры (Слуга 1)</span>
+          <span>Альт-параметры (Слуга 1)</span>
         </label>
         <label class="field" style="flex-direction:row;align-items:center;gap:8px;">
           <span class="switch"><input type="checkbox" id="battleAltB"><span class="slider"></span></span>
-          <span>Учитывать альт-параметры (Слуга 2)</span>
+          <span>Альт-параметры (Слуга 2)</span>
         </label>
       </div>
       <button class="btn btn-primary" id="battleCalcBtn" style="margin-top:10px;">Сравнить</button>
@@ -1923,10 +1896,8 @@ function renderBattleScreen() {
     if (!idA || !idB) { toast('Выберите обоих слуг'); return; }
     const A = await dbGet(idA), B = await dbGet(idB);
     if (!A || !B) { toast('Слуга не найден'); return; }
-    const useAltA = $('#battleAltA').checked;
-    const useAltB = $('#battleAltB').checked;
-    const sA = calcServantBattleScore(A, useAltA, B);
-    const sB = calcServantBattleScore(B, useAltB, A);
+    const sA = calcServantBattleScore(A, $('#battleAltA').checked, B);
+    const sB = calcServantBattleScore(B, $('#battleAltB').checked, A);
     const total = sA.total + sB.total;
     const pA = total > 0 ? Math.round((sA.total / total) * 100) : 50;
     const pB = 100 - pA;
@@ -1944,7 +1915,7 @@ function renderBattleScreen() {
         <div class="battle-factor"><span>Натуральные враги</span><span>+${sA.enemyBonus} vs +${sB.enemyBonus}</span></div>
         <div class="battle-factor"><span>Классовые модификаторы</span><span>${sA.classBonus >= 0 ? '+' : ''}${sA.classBonus} vs ${sB.classBonus >= 0 ? '+' : ''}${sB.classBonus}</span></div>
         <div class="battle-factor"><span>Итого</span><span>${sA.total.toFixed(1)} vs ${sB.total.toFixed(1)}</span></div>
-        <div class="hint" style="margin-top:10px;">Оценка эвристическая. Шкала: A=50, B=40, C=30, D=20, E=10, плюсы ×2/×3/×4, EX=100.</div>
+        <div class="hint" style="margin-top:10px;">Шкала: A=50, B=40, C=30, D=20, E=10, плюсы ×2/×3/×4, EX=100.</div>
       </div>
     `;
   });
@@ -1975,12 +1946,13 @@ function renderSettings() {
         <span>Автонормализация (Title Case)</span>
       </label>
       <div class="hint">Приводит теги, мировоззрение, источники и типы NP к виду «Каждое Слово С Заглавной». Аббревиатуры (EX, NP) не трогает.</div>
+      <button class="btn btn-ghost" id="runNormalizeBtn">Нормализовать существующие данные</button>
     </div>
 
     <div class="settings-section">
       <h3>Слуги</h3>
-      <button class="btn btn-ghost" id="openHiddenBtn">👁 Скрытые слуги (${hiddenCount})</button>
-      <button class="btn btn-ghost" id="openBattleFromSettings">⚔️ Оценщик боёв</button>
+      <button class="btn btn-ghost" id="openHiddenBtn"></button>
+      <button class="btn btn-ghost" id="openBattleFromSettings"></button>
     </div>
 
     <div class="settings-section">
@@ -1995,7 +1967,7 @@ function renderSettings() {
     <div class="settings-section">
       <h3>Иконки экстра-классов</h3>
       <div id="extraIconsList" style="display:flex;flex-direction:column;gap:8px;"></div>
-      <div class="hint">Загрузите иконки для кастомных классов (чёрный фон будет автоматически убран).</div>
+      <div class="hint">Загрузите иконки для кастомных классов (чёрный фон будет убран).</div>
     </div>
 
     <div class="settings-section danger-zone">
@@ -2029,7 +2001,10 @@ function renderSettings() {
     setAutoNormalize(e.target.checked);
     toast(e.target.checked ? 'Автонормализация включена' : 'Автонормализация выключена');
   });
+  $('#runNormalizeBtn').addEventListener('click', runManualNormalization);
 
+  $('#openHiddenBtn').innerHTML = `${getUiIconHtml('hidden')} Скрытые слуги (${hiddenCount})`;
+  $('#openBattleFromSettings').innerHTML = `${getUiIconHtml('battle')} Оценщик боёв`;
   $('#openHiddenBtn').addEventListener('click', () => renderHiddenScreen());
   $('#openBattleFromSettings').addEventListener('click', () => renderBattleScreen());
 
@@ -2050,16 +2025,18 @@ function renderSettings() {
         ${customIcons[cls] ? `<button class="btn btn-danger" data-remove-extra-icon="${esc(cls)}">✕</button>` : ''}
       </div>
     `).join('');
-    $$('[data-upload-extra-icon]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const cls = btn.dataset.uploadExtraIcon;
+    // Делегирование событий
+    iconsList.addEventListener('click', (e) => {
+      const uploadBtn = e.target.closest('[data-upload-extra-icon]');
+      if (uploadBtn) {
+        const cls = uploadBtn.dataset.uploadExtraIcon;
         const input = document.createElement('input');
         input.type = 'file'; input.accept = 'image/*';
-        input.onchange = (e) => {
-          const file = e.target.files[0]; if (!file) return;
+        input.onchange = (ev) => {
+          const file = ev.target.files[0]; if (!file) return;
           const reader = new FileReader();
-          reader.onload = (ev) => {
-            removeBlackBg(ev.target.result, (cleaned) => {
+          reader.onload = (ev2) => {
+            removeBlackBg(ev2.target.result, (cleaned) => {
               const icons = getCustomClassIcons();
               icons[cls] = cleaned;
               localStorage.setItem(CLASS_ICONS_KEY, JSON.stringify(icons));
@@ -2070,17 +2047,17 @@ function renderSettings() {
           reader.readAsDataURL(file);
         };
         input.click();
-      });
-    });
-    $$('[data-remove-extra-icon]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const cls = btn.dataset.removeExtraIcon;
+        return;
+      }
+      const removeBtn = e.target.closest('[data-remove-extra-icon]');
+      if (removeBtn) {
+        const cls = removeBtn.dataset.removeExtraIcon;
         const icons = getCustomClassIcons();
         delete icons[cls];
         localStorage.setItem(CLASS_ICONS_KEY, JSON.stringify(icons));
         toast('Иконка удалена');
         renderSettings();
-      });
+      }
     });
   }
 
@@ -2090,6 +2067,8 @@ function renderSettings() {
     localStorage.removeItem('color_settings');
     localStorage.removeItem(CLASS_ICONS_KEY);
     localStorage.removeItem(PROCESSED_ICONS_KEY);
+    localStorage.removeItem(UI_ICONS_KEY);
+    localStorage.removeItem(PROCESSED_UI_ICONS_KEY);
     localStorage.removeItem(TEMPLATES_KEY);
     localStorage.removeItem(SETTINGS_KEY);
     applyColors();
@@ -2106,7 +2085,7 @@ function renderHiddenScreen() {
   sec.innerHTML = `
     <div class="detail-section">
       <h3>Скрытые слуги (${hidden.length})</h3>
-      <div class="hint">Эти слуги не видны на главном экране. Нажмите «Показать», чтобы вернуть.</div>
+      <div class="hint">Эти слуги не видны на главном экране.</div>
     </div>
     <div class="list" id="hiddenList"></div>
     <button class="btn btn-ghost" id="hiddenBack">← Назад в настройки</button>
@@ -2164,8 +2143,15 @@ async function init() {
 
   applyColors();
 
-  await refreshAll();
-  await runV6Migration();
+  // Предзагрузка иконок (классы + UI)
+  await preloadStandardIcons();
+  await preloadUiIcons();
+
+  // Установка UI-иконок на кнопки
+  $('#settingsBtn').innerHTML = getUiIconHtml('settings');
+  $('#openBattleBtn').innerHTML = `${getUiIconHtml('battle')} Оценщик боёв`;
+  $('#randomServantBtn').innerHTML = `${getUiIconHtml('random')} Случайный слуга`;
+
   await refreshAll();
   fillFilters();
   renderList();
