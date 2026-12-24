@@ -335,14 +335,14 @@
 
 <script>
 /* ============================================================================
-   Fate Servants DB — PWA V7.1
-   - База показывается сразу (иконки грузятся в фоне)
-   - Предзагрузка иконок с таймаутом и try/catch, SVG-фолбэк не кэшируется
-   - Одноразовый сброс кэша иконок по версии
+   Fate Servants DB — PWA V7.2
+   - showScreen('list') ДО await refreshAll() (FAB и экран видны сразу)
+   - openDB() с таймаутом и onblocked
+   - Предзагрузка иконок в фоне, SVG-фолбэк не кэшируется
    - Ручная нормализация, импорт/экспорт в настройках
    ========================================================================== */
 
-const ICONS_VERSION = 'v19';
+const ICONS_VERSION = 'v20';
 
 const DB_NAME = 'fate_servants_db';
 const DB_VERSION = 1;
@@ -512,7 +512,7 @@ async function preloadStandardIcons() {
   const tasks = Object.keys(latinMap).map(async (cls) => {
     if (cache[cls]) return;
     const img = await loadImageWithTimeout(`icons/${latinMap[cls]}.png`);
-    if (!img) return; // не пишем SVG-фолбэк — попробуем в следующий раз
+    if (!img) return;
     try {
       const c = document.createElement('canvas');
       c.width = img.width; c.height = img.height;
@@ -651,6 +651,10 @@ function openDB() {
   if (dbPromise) return dbPromise;
   dbPromise = new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, DB_VERSION);
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (!settled) { settled = true; reject(new Error('IndexedDB open timeout')); }
+    }, 4000);
     req.onupgradeneeded = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains(STORE)) {
@@ -660,8 +664,9 @@ function openDB() {
         store.createIndex('source', 'source', { unique: false });
       }
     };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
+    req.onsuccess = () => { if (!settled) { settled = true; clearTimeout(timer); resolve(req.result); } };
+    req.onerror = () => { if (!settled) { settled = true; clearTimeout(timer); reject(req.error); } };
+    req.onblocked = () => { console.warn('IndexedDB blocked — другая вкладка держит базу'); };
   });
   return dbPromise;
 }
@@ -2120,34 +2125,34 @@ async function init() {
   $('#settingsBtn').addEventListener('click', () => { renderSettings(); showScreen('settings'); });
   $('#openBattleBtn').addEventListener('click', () => renderBattleScreen());
   $('#randomServantBtn').addEventListener('click', pickRandomServant);
-
   $('#classModalClose').addEventListener('click', () => $('#classModal').style.display = 'none');
 
   applyColors();
 
-  // Одноразовый сброс кэша иконок при смене версии
   if (localStorage.getItem('fate_icons_version') !== ICONS_VERSION) {
     localStorage.removeItem(PROCESSED_ICONS_KEY);
     localStorage.removeItem(PROCESSED_UI_ICONS_KEY);
     localStorage.setItem('fate_icons_version', ICONS_VERSION);
   }
 
-  // 1. Сначала показываем базу (не ждём иконок)
-  try {
-    await refreshAll();
-  } catch (e) {
-    console.error('Ошибка чтения базы:', e);
-  }
-  fillFilters();
-  renderList();
+  // 1. Мгновенно показываем экран и FAB — без await
   showScreen('list');
-
-  // 2. Иконки на кнопках (из кэша или SVG-фолбэк)
   $('#settingsBtn').innerHTML = getUiIconHtml('settings');
   $('#openBattleBtn').innerHTML = `${getUiIconHtml('battle')} Оценщик боёв`;
   $('#randomServantBtn').innerHTML = `${getUiIconHtml('random')} Случайный слуга`;
 
-  // 3. Предзагрузка иконок в фоне
+  // 2. Затем — база (с защитой от зависания)
+  try {
+    await refreshAll();
+  } catch (e) {
+    console.error('Ошибка чтения базы:', e);
+    toast('Не удалось прочитать базу — попробуйте перезагрузить');
+  } finally {
+    fillFilters();
+    renderList();
+  }
+
+  // 3. Иконки — в фоне
   Promise.all([preloadStandardIcons(), preloadUiIcons()])
     .then(() => {
       $('#settingsBtn').innerHTML = getUiIconHtml('settings');
