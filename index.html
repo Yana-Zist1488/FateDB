@@ -148,8 +148,9 @@
   .skill-head, .np-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 4px; }
   .skill-head .name, .np-head .name { font-weight: 700; }
   .np-original { font-size: .95em; color: var(--text); margin-bottom: 4px; font-weight: 500; }
-  .detail-actions { display: flex; gap: 8px; }
-  .detail-actions .btn { flex: 1; }
+  /* Кнопки карточки с переносом — фикс «поплывшей» Удалить */
+  .detail-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .detail-actions .btn { flex: 1 1 120px; min-width: 0; }
 
   .accordion { padding: 0 !important; overflow: hidden; }
   .accordion summary {
@@ -199,7 +200,7 @@
   }
   #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-  #modal, #classModal, #lightboxModal {
+  #modal, #classModal, #lightboxModal, #rankTableModal, #skillLibraryPickModal {
     position: fixed; inset: 0; background: rgba(0,0,0,.8);
     display: none; align-items: center; justify-content: center; z-index: 200; padding: 20px;
   }
@@ -213,6 +214,13 @@
   .box .actions .btn { flex: 1; }
   #lightboxModal { background: rgba(0,0,0,.9); cursor: zoom-out; z-index: 400; }
   #lightboxModal img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+  .rank-table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  .rank-table th, .rank-table td {
+    border: 1px solid var(--border); padding: 8px 10px; text-align: center;
+  }
+  .rank-table th { background: var(--surface-2); color: var(--accent); font-weight: 700; }
+  .rank-table td:first-child { font-weight: 700; }
 
   .settings-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
   .settings-section h3 { margin: 0; font-size: .85rem; text-transform: uppercase; letter-spacing: .8px; color: var(--accent); }
@@ -240,17 +248,6 @@
   .variation-card .meta h3 { margin: 0 0 4px; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .variation-card .meta .sub { font-size: .8rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  .battle-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; }
-  .battle-bar {
-    height: 22px; border-radius: 999px; overflow: hidden;
-    display: flex; border: 1px solid var(--border); background: var(--surface-2);
-  }
-  .battle-bar .left { background: var(--accent); }
-  .battle-bar .right { background: var(--accent-2); }
-  .battle-factor { display: flex; justify-content: space-between; font-size: .88rem; padding: 4px 0; border-bottom: 1px dashed var(--border); }
-  .battle-factor:last-child { border-bottom: none; }
-  .battle-summary { font-size: 1rem; font-weight: 700; text-align: center; }
-
   .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; }
   .stat-card .label { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; }
@@ -261,7 +258,6 @@
   .stat-bar-row .bar { height: 100%; background: var(--accent); border-radius: 999px; }
   .stat-bar-row .count { flex: 0 0 40px; text-align: right; font-weight: 700; }
 
-  /* Папки */
   .folder-card {
     background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
     padding: 14px; display: flex; gap: 12px; align-items: center; cursor: pointer;
@@ -294,6 +290,15 @@
   .servant-pick-item .meta span { font-size: .78rem; color: var(--muted); }
   .servant-pick-item .check { color: var(--accent); font-weight: 700; }
 
+  .skill-template-item {
+    border: 1px solid var(--border); border-radius: 10px; padding: 10px;
+    background: var(--surface-2); display: flex; gap: 10px; align-items: flex-start;
+  }
+  .skill-template-item .info { flex: 1; min-width: 0; cursor: pointer; }
+  .skill-template-item .info b { display: block; margin-bottom: 2px; }
+  .skill-template-item .info .desc { font-size: .82rem; color: var(--muted); white-space: pre-wrap; }
+  .skill-template-item .info .meta { font-size: .75rem; color: var(--muted); margin-top: 4px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
   @media (min-width: 720px) {
     main { padding: 20px 24px 100px; max-width: 900px; margin: 0 auto; width: 100%; }
     .list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
@@ -313,6 +318,7 @@
 <header class="topbar">
   <h1 id="appTitle">Fate Servants DB</h1>
   <div class="spacer"></div>
+  <button class="btn-icon btn-ghost" id="rankTableBtn" title="Таблица рангов"></button>
   <button class="btn-icon btn-ghost" id="settingsBtn" title="Настройки"></button>
   <button class="btn-icon btn-ghost" id="themeBtn" title="Тема">◐</button>
 </header>
@@ -335,8 +341,10 @@
     <div class="empty hidden" id="emptyState">База пуста. Нажмите «+».</div>
 
     <div class="form-actions" style="margin-top: 10px;">
-      <button class="btn btn-ghost" id="openBattleBtn">Оценщик боёв</button>
       <button class="btn btn-ghost" id="randomServantBtn">Случайный слуга</button>
+    </div>
+    <div class="form-actions" style="margin-top: 4px;">
+      <button class="btn btn-ghost" id="openFoldersBtn">Папки</button>
     </div>
   </section>
 
@@ -345,11 +353,11 @@
   <section class="screen" id="screen-form"></section>
   <section class="screen" id="screen-settings"></section>
   <section class="screen" id="screen-hidden"></section>
-  <section class="screen" id="screen-battle"></section>
   <section class="screen" id="screen-stats"></section>
   <section class="screen" id="screen-folders"></section>
   <section class="screen" id="screen-folder-view"></section>
   <section class="screen" id="screen-folder-pick"></section>
+  <section class="screen" id="screen-skill-library"></section>
 </main>
 
 <button class="fab hidden" id="fabAdd" title="Добавить слугу"></button>
@@ -380,23 +388,66 @@
   </div>
 </div>
 
+<div id="rankTableModal">
+  <div class="box" style="max-width: 460px;">
+    <h3 style="margin: 0; color: var(--accent);">Значения рангов</h3>
+    <table class="rank-table">
+      <thead>
+        <tr><th>Rank</th><th>Value</th><th>+</th><th>++</th><th>+++</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>A</td><td>50</td><td>100</td><td>150</td><td>200</td></tr>
+        <tr><td>B</td><td>40</td><td>80</td><td>120</td><td>160</td></tr>
+        <tr><td>C</td><td>30</td><td>60</td><td>90</td><td>120</td></tr>
+        <tr><td>D</td><td>20</td><td>40</td><td>60</td><td>80</td></tr>
+        <tr><td>E</td><td>10</td><td>20</td><td>30</td><td>40</td></tr>
+      </tbody>
+    </table>
+    <button class="btn btn-primary" id="rankTableClose">Закрыть</button>
+  </div>
+</div>
+
+<div id="skillLibraryPickModal">
+  <div class="box" style="max-width: 460px;">
+    <h3 style="margin: 0; color: var(--accent);">Выбрать навык из библиотеки</h3>
+    <div class="form-row">
+      <label class="field" style="flex:1">
+        <span>Поиск</span>
+        <input type="search" id="skillPickSearch" placeholder="Название навыка…" />
+      </label>
+      <label class="field" style="flex:1">
+        <span>Тип</span>
+        <select id="skillPickFilterKind">
+          <option value="">Все</option>
+          <option value="class">Классовые</option>
+          <option value="personal">Личные</option>
+        </select>
+      </label>
+    </div>
+    <div id="skillPickList" style="display:flex;flex-direction:column;gap:8px;max-height:50vh;overflow-y:auto;"></div>
+    <button class="btn btn-primary" id="skillPickClose">Закрыть</button>
+  </div>
+</div>
+
 <div id="lightboxModal"><img id="lightboxImg" src="" alt="Просмотр" /></div>
 
 <script>
 /* ============================================================================
-   Fate Servants DB — PWA V8.1
-   - Иконки классов на экране вариаций
-   - Папки для слуг (ссылки, а не копии)
-   - Статистика без скрытых
+   Fate Servants DB — PWA V9.0
+   - Удалён оценщик боёв и функция ранг→число
+   - Папки — внизу главного экрана
+   - Таблица рангов — модалка из шапки (без EX)
+   - Новая библиотека навыков (IndexedDB store skill_templates)
+   - Экспорт: { servants, skill_templates }
+   - Фикс переноса кнопок в карточке
    ========================================================================== */
 
-const ICONS_VERSION = 'v24';
-
+const ICONS_VERSION = 'v25';
 const DB_NAME = 'fate_servants_db';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const STORE = 'servants';
+const TEMPLATES_STORE = 'skill_templates';
 const DRAFT_KEY = 'fate_servant_draft';
-const TEMPLATES_KEY = 'fate_skill_templates';
 const CLASS_ICONS_KEY = 'fate_class_icons';
 const PROCESSED_ICONS_KEY = 'fate_processed_class_icons';
 const SETTINGS_KEY = 'fate_settings';
@@ -432,7 +483,6 @@ const CLASS_ICONS_SVG = {
 
 const UI_ICONS_SVG = {
   settings: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
-  battle: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" y1="14" x2="9" y2="18"/><line x1="7" y1="17" x2="4" y2="20"/><line x1="3" y1="19" x2="5" y2="21"/></svg>`,
   random: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.5" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.5" fill="currentColor" stroke="none"/></svg>`,
   hidden: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`,
   stats: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`,
@@ -445,12 +495,16 @@ const UI_ICONS_SVG = {
   plus: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
   close: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
   folder: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>`,
+  table: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>`,
+  book: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+  save: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>`,
 };
 
 /* -------------------- Утилиты -------------------- */
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 const genId = () => 's_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 9);
+const genTplId = () => 't_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
 const genFolderId = () => 'f_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
 const esc = (s) => String(s == null ? '' : s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -473,8 +527,48 @@ function confirmDialog(text, okLabel = 'ОК') {
     $('#modal').style.display = 'flex';
   });
 }
-$('#modalOk').addEventListener('click', () => { $('#modal').style.display = 'none'; modalResolver && modalResolver(true); });
-$('#modalCancel').addEventListener('click', () => { $('#modal').style.display = 'none'; modalResolver && modalResolver(false); });
+$('#modalOk').addEventListener('click', () => {
+  if (promptResolver) return; // обработается отдельным слушателем
+  $('#modal').style.display = 'none';
+  modalResolver && modalResolver(true);
+});
+$('#modalCancel').addEventListener('click', () => {
+  if (promptResolver) return;
+  $('#modal').style.display = 'none';
+  modalResolver && modalResolver(false);
+});
+
+let promptResolver = null;
+function promptDialog(text, defaultValue = '') {
+  return new Promise((resolve) => {
+    promptResolver = resolve;
+    $('#modalText').textContent = text;
+    const oldInput = $('#modalInputWrap');
+    if (oldInput) oldInput.remove();
+    const wrap = document.createElement('div');
+    wrap.id = 'modalInputWrap';
+    wrap.innerHTML = `<input type="text" id="modalInput" value="${esc(defaultValue)}" />`;
+    $('#modalText').parentElement.insertBefore(wrap, $('#modalText').nextSibling);
+    $('#modal').style.display = 'flex';
+    setTimeout(() => { const el = $('#modalInput'); el && el.focus(); }, 30);
+  });
+}
+$('#modalOk').addEventListener('click', () => {
+  if (!promptResolver) return;
+  const input = $('#modalInput');
+  const val = input ? input.value : '';
+  const oldWrap = $('#modalInputWrap');
+  if (oldWrap) oldWrap.remove();
+  $('#modal').style.display = 'none';
+  const r = promptResolver; promptResolver = null; r(val);
+});
+$('#modalCancel').addEventListener('click', () => {
+  if (!promptResolver) return;
+  const oldWrap = $('#modalInputWrap');
+  if (oldWrap) oldWrap.remove();
+  $('#modal').style.display = 'none';
+  const r = promptResolver; promptResolver = null; r(null);
+});
 
 /* -------------------- Настройки -------------------- */
 function getSettings() { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); }
@@ -699,6 +793,9 @@ function openDB() {
         store.createIndex('class', 'class', { unique: false });
         store.createIndex('source', 'source', { unique: false });
       }
+      if (!db.objectStoreNames.contains(TEMPLATES_STORE)) {
+        db.createObjectStore(TEMPLATES_STORE, { keyPath: 'id' });
+      }
     };
     req.onsuccess = () => { if (!settled) { settled = true; clearTimeout(timer); resolve(req.result); } };
     req.onerror = () => { if (!settled) { settled = true; clearTimeout(timer); reject(req.error); } };
@@ -754,6 +851,62 @@ async function dbBulkPut(items) {
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE, 'readwrite');
     const store = tx.objectStore(STORE);
+    items.forEach((it) => store.put(it));
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+/* --- Шаблоны навыков (новый store) --- */
+function normalizeTemplate(raw) {
+  return {
+    id: (raw && typeof raw.id === 'string' && raw.id) ? raw.id : genTplId(),
+    kind: raw && raw.kind === 'personal' ? 'personal' : 'class',
+    name: String((raw && raw.name) || '').trim(),
+    description: String((raw && raw.description) || ''),
+    rank: (raw && raw.rank != null && String(raw.rank).trim() !== '') ? String(raw.rank).trim() : null,
+  };
+}
+async function tplGetAll() {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const req = db.transaction(TEMPLATES_STORE, 'readonly').objectStore(TEMPLATES_STORE).getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function tplPut(t) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(TEMPLATES_STORE, 'readwrite');
+    tx.objectStore(TEMPLATES_STORE).put(t);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+async function tplDelete(id) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(TEMPLATES_STORE, 'readwrite');
+    tx.objectStore(TEMPLATES_STORE).delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+async function tplClear() {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(TEMPLATES_STORE, 'readwrite');
+    tx.objectStore(TEMPLATES_STORE).clear();
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+async function tplBulkPut(items) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(TEMPLATES_STORE, 'readwrite');
+    const store = tx.objectStore(TEMPLATES_STORE);
     items.forEach((it) => store.put(it));
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
@@ -847,11 +1000,11 @@ function showScreen(name, title = '') {
   else if (name === 'variations') $('#appTitle').textContent = title || 'Вариации';
   else if (name === 'settings') $('#appTitle').textContent = 'Настройки';
   else if (name === 'hidden') $('#appTitle').textContent = 'Скрытые слуги';
-  else if (name === 'battle') $('#appTitle').textContent = 'Оценщик боёв';
   else if (name === 'stats') $('#appTitle').textContent = 'Статистика';
   else if (name === 'folders') $('#appTitle').textContent = 'Папки';
   else if (name === 'folder-view') $('#appTitle').textContent = title || 'Папка';
   else if (name === 'folder-pick') $('#appTitle').textContent = title || 'Выбор слуг';
+  else if (name === 'skill-library') $('#appTitle').textContent = 'Библиотека навыков';
   $('main').scrollTop = 0;
 }
 
@@ -1022,7 +1175,7 @@ function renderList() {
   list.appendChild(frag);
 }
 
-/* -------------------- Вариации (с иконками классов) -------------------- */
+/* -------------------- Вариации -------------------- */
 function openVariationsScreen(groupName, servants) {
   state.currentVariations = servants;
   const sec = $('#screen-variations');
@@ -1351,7 +1504,9 @@ function renderForm() {
       <div class="head">
         <span style="font-weight:700;color:var(--muted);font-size:.8rem;">Навык #${i + 1}</span>
         <div class="spacer"></div>
-        <button type="button" class="btn btn-danger btn-icon" data-skill-remove="${i}">✕</button>
+        <button type="button" class="btn btn-ghost btn-icon" data-skill-pick="${i}" title="Выбрать из библиотеки">${getUiIconHtml('book')}</button>
+        <button type="button" class="btn btn-ghost btn-icon" data-skill-save="${i}" title="Сохранить в библиотеку">${getUiIconHtml('save')}</button>
+        <button type="button" class="btn btn-danger btn-icon" data-skill-remove="${i}">${getUiIconHtml('close')}</button>
       </div>
       <label class="field">
         <span>Название</span>
@@ -1382,7 +1537,7 @@ function renderForm() {
       <div class="head">
         <span style="font-weight:700;color:var(--muted);font-size:.8rem;">NP #${i + 1}</span>
         <div class="spacer"></div>
-        <button type="button" class="btn btn-danger btn-icon" data-np-remove="${i}">✕</button>
+        <button type="button" class="btn btn-danger btn-icon" data-np-remove="${i}">${getUiIconHtml('close')}</button>
       </div>
       <label class="field">
         <span>Название (рус)</span>
@@ -1567,7 +1722,9 @@ function renderSkillsList() {
       <div class="head">
         <span style="font-weight:700;color:var(--muted);font-size:.8rem;">Навык #${i + 1}</span>
         <div class="spacer"></div>
-        <button type="button" class="btn btn-danger btn-icon" data-skill-remove="${i}">✕</button>
+        <button type="button" class="btn btn-ghost btn-icon" data-skill-pick="${i}" title="Выбрать из библиотеки">${getUiIconHtml('book')}</button>
+        <button type="button" class="btn btn-ghost btn-icon" data-skill-save="${i}" title="Сохранить в библиотеку">${getUiIconHtml('save')}</button>
+        <button type="button" class="btn btn-danger btn-icon" data-skill-remove="${i}">${getUiIconHtml('close')}</button>
       </div>
       <label class="field">
         <span>Название</span>
@@ -1603,7 +1760,7 @@ function renderNpList() {
       <div class="head">
         <span style="font-weight:700;color:var(--muted);font-size:.8rem;">NP #${i + 1}</span>
         <div class="spacer"></div>
-        <button type="button" class="btn btn-danger btn-icon" data-np-remove="${i}">✕</button>
+        <button type="button" class="btn btn-danger btn-icon" data-np-remove="${i}">${getUiIconHtml('close')}</button>
       </div>
       <label class="field">
         <span>Название (рус)</span>
@@ -1656,6 +1813,26 @@ function bindSkillEvents() {
   });
   $$('#skillsList [data-skill-remove]').forEach((el) => {
     el.addEventListener('click', () => { d.skills.splice(+el.dataset.skillRemove, 1); renderSkillsList(); saveDraft(); });
+  });
+  $$('#skillsList [data-skill-pick]').forEach((el) => {
+    el.addEventListener('click', () => {
+      state._skillPickIndex = +el.dataset.skillPick;
+      openSkillLibraryPick();
+    });
+  });
+  $$('#skillsList [data-skill-save]').forEach((el) => {
+    el.addEventListener('click', async () => {
+      const idx = +el.dataset.skillSave;
+      const sk = state.formData.skills[idx];
+      if (!sk || !sk.name.trim()) { toast('Навык должен иметь название'); return; }
+      const okWithRank = await confirmDialog('Сохранить шаблон с рангом?', 'С рангом');
+      const tpl = normalizeTemplate({
+        kind: sk.kind, name: sk.name, description: sk.description,
+        rank: okWithRank ? (sk.rank || '') : null,
+      });
+      await tplPut(tpl);
+      toast(okWithRank ? 'Шаблон сохранён (с рангом)' : 'Шаблон сохранён (без ранга)');
+    });
   });
 }
 
@@ -1805,7 +1982,9 @@ async function duplicateServant(s) {
 
 async function exportJSON() {
   await refreshAll();
-  const blob = new Blob([JSON.stringify(state.all, null, 2)], { type: 'application/json' });
+  const tpls = await tplGetAll();
+  const payload = { servants: state.all, skill_templates: tpls };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url; a.download = 'servants.json';
@@ -1822,24 +2001,32 @@ async function handleImportFile(e) {
   try { data = JSON.parse(await file.text()); }
   catch (err) { toast('Ошибка: некорректный JSON'); return; }
 
-  let items;
-  if (Array.isArray(data)) items = data;
-  else if (data && typeof data === 'object' && (data.name || data.id)) items = [data];
-  else { toast('Ошибка: ожидался массив или объект слуги'); return; }
+  let servantsData = null, templatesData = null;
+  if (Array.isArray(data)) {
+    servantsData = data;
+  } else if (data && typeof data === 'object' && Array.isArray(data.servants)) {
+    servantsData = data.servants;
+    if (Array.isArray(data.skill_templates)) templatesData = data.skill_templates;
+  } else if (data && typeof data === 'object' && (data.name || data.id)) {
+    servantsData = [data];
+  } else {
+    toast('Ошибка: ожидался массив слуг или { servants, skill_templates }');
+    return;
+  }
 
   const existing = await dbGetAll();
   const usedIds = new Set(existing.map(x => x.id));
-  const normalized = items.map(raw => {
+  const normalized = servantsData.map(raw => {
     const s = normalizeServant(raw);
     while (usedIds.has(s.id)) s.id = genId();
     usedIds.add(s.id);
     return s;
   });
+  const isSingle = servantsData.length === 1 && !Array.isArray(data) && !(data && data.servants);
 
-  const isSingle = items.length === 1 && !Array.isArray(data);
   const replace = isSingle
     ? false
-    : await confirmDialog(`Записей: ${normalized.length}. Заменить базу?`, 'Заменить');
+    : await confirmDialog(`Слуг в файле: ${normalized.length}. Заменить базу?`, 'Заменить');
 
   if (replace) {
     await dbClear();
@@ -1848,6 +2035,16 @@ async function handleImportFile(e) {
   } else {
     await dbBulkPut(normalized);
     toast(isSingle ? 'Слуга добавлен' : 'Добавлено к существующим');
+  }
+
+  if (templatesData) {
+    const replaceTpl = await confirmDialog(`Шаблонов навыков в файле: ${templatesData.length}. Заменить библиотеку?`, 'Заменить');
+    const normTpl = templatesData.map(normalizeTemplate).filter(t => t.name);
+    const existingTpl = await tplGetAll();
+    const usedTplIds = new Set(existingTpl.map(t => t.id));
+    normTpl.forEach(t => { while (usedTplIds.has(t.id)) t.id = genTplId(); usedTplIds.add(t.id); });
+    if (replaceTpl) { await tplClear(); await tplBulkPut(normTpl); toast('Библиотека навыков заменена'); }
+    else { await tplBulkPut(normTpl); toast('Шаблоны добавлены'); }
   }
 
   await refreshAll();
@@ -1872,143 +2069,13 @@ function pickRandomServant() {
   openDetail(chosen.id);
 }
 
-/* -------------------- Оценщик боёв -------------------- */
-const RANK_VALUES = { 'E': 10, 'D': 20, 'C': 30, 'B': 40, 'A': 50 };
-const PLUS_MULT = { '': 1, '+': 2, '++': 3, '+++': 4 };
-
-function rankToValue(rankStr) {
-  if (!rankStr) return 0;
-  const clean = String(rankStr).trim().toUpperCase();
-  if (clean === 'EX') return 100;
-  if (clean === 'E-') return 5;
-  const m = clean.match(/^([ABCDE])(\+{0,3})$/);
-  if (!m) return 0;
-  return (RANK_VALUES[m[1]] || 0) * (PLUS_MULT[m[2]] || 1);
-}
-
-function getParamValueForBattle(s, key, useAlt) {
-  const p = s.parameters[key] || { base: '', alt: null };
-  let raw = p.base || '';
-  if (useAlt && p.alt) raw = p.alt;
-  return rankToValue(raw);
-}
-
-function calcServantBattleScore(s, useAlt, opponent) {
-  const paramKeys = ['strength', 'endurance', 'agility', 'mana', 'luck', 'np'];
-  let paramSum = 0;
-  paramKeys.forEach(k => { paramSum += getParamValueForBattle(s, k, useAlt); });
-
-  let skillSum = 0;
-  (s.skills || []).forEach(sk => {
-    const rv = rankToValue(sk.rank);
-    skillSum += rv * (sk.kind === 'personal' ? 1.2 : 1.0);
-  });
-
-  let npSum = 0;
-  (s.noble_phantasms || []).forEach(np => {
-    const rv = rankToValue(np.rank);
-    let bonus = 1.0;
-    const t = (np.type || '').toLowerCase();
-    if (t.includes('анти-армия')) bonus = 1.2;
-    if (t.includes('анти-крепость')) bonus = 1.2;
-    if (t.includes('анти-мир') || t.includes('анти-гора')) bonus = 1.4;
-    if (t.includes('анти-магия') && opponent.class === 'Кастер') bonus *= 1.3;
-    if (t.includes('на себя')) bonus *= 0.9;
-    npSum += rv * bonus;
-  });
-
-  let enemyBonus = 0;
-  const oppNames = [opponent.name, ...(opponent.aliases || []), opponent.class].filter(Boolean).map(x => x.toLowerCase());
-  (s.natural_enemy || []).forEach(en => {
-    const e = en.toLowerCase();
-    if (oppNames.some(n => n && (n.includes(e) || e.includes(n)))) enemyBonus += 15;
-  });
-
-  let classBonus = 0;
-  const c1 = s.class, c2 = opponent.class;
-  if (c1 === 'Сейбер' && c2 === 'Лансер') classBonus += 5;
-  if (c1 === 'Лансер' && c2 === 'Арчер') classBonus += 5;
-  if (c1 === 'Арчер' && c2 === 'Сейбер') classBonus += 5;
-  if (c1 === 'Ассасин' && c2 === 'Кастер') classBonus += 8;
-  if (c1 === 'Кастер' && (c2 === 'Сейбер' || c2 === 'Лансер')) classBonus -= 5;
-  if (c1 === 'Берсеркер') classBonus += 3;
-
-  const total = paramSum + skillSum * 0.5 + npSum * 0.5 + enemyBonus + classBonus;
-  return { total, params: paramSum, skills: skillSum, np: npSum, enemyBonus, classBonus };
-}
-
-function renderBattleScreen() {
-  const sec = $('#screen-battle');
-  const all = state.all;
-  const options = all.map(s => `<option value="${s.id}">${esc(s.name)} (${esc(s.class)})</option>`).join('');
-  sec.innerHTML = `
-    <div class="detail-section">
-      <h3>Оценщик боёв</h3>
-      <div class="hint">Эвристическая оценка на основе параметров, навыков и фантазмов.</div>
-      <div class="battle-row" style="margin-top:10px;">
-        <label class="field" style="flex:1">
-          <span>Слуга 1</span>
-          <select id="battleA"><option value="">— выберите —</option>${options}</select>
-        </label>
-        <label class="field" style="flex:1">
-          <span>Слуга 2</span>
-          <select id="battleB"><option value="">— выберите —</option>${options}</select>
-        </label>
-      </div>
-      <div class="form-row" style="margin-top:8px;">
-        <label class="field" style="flex-direction:row;align-items:center;gap:8px;">
-          <span class="switch"><input type="checkbox" id="battleAltA"><span class="slider"></span></span>
-          <span>Альт-параметры (Слуга 1)</span>
-        </label>
-        <label class="field" style="flex-direction:row;align-items:center;gap:8px;">
-          <span class="switch"><input type="checkbox" id="battleAltB"><span class="slider"></span></span>
-          <span>Альт-параметры (Слуга 2)</span>
-        </label>
-      </div>
-      <button class="btn btn-primary" id="battleCalcBtn" style="margin-top:10px;">Сравнить</button>
-    </div>
-    <div id="battleResult"></div>
-    <button class="btn btn-ghost" id="battleBack">${getUiIconHtml('back')} Назад</button>
-  `;
-  $('#battleCalcBtn').addEventListener('click', async () => {
-    const idA = $('#battleA').value, idB = $('#battleB').value;
-    if (!idA || !idB) { toast('Выберите обоих слуг'); return; }
-    const A = await dbGet(idA), B = await dbGet(idB);
-    if (!A || !B) { toast('Слуга не найден'); return; }
-    const sA = calcServantBattleScore(A, $('#battleAltA').checked, B);
-    const sB = calcServantBattleScore(B, $('#battleAltB').checked, A);
-    const total = sA.total + sB.total;
-    const pA = total > 0 ? Math.round((sA.total / total) * 100) : 50;
-    const pB = 100 - pA;
-    const res = $('#battleResult');
-    res.innerHTML = `
-      <div class="detail-section">
-        <div class="battle-summary">${esc(A.name)} — ${pA}% &nbsp;|&nbsp; ${pB}% — ${esc(B.name)}</div>
-        <div class="battle-bar" style="margin:10px 0;">
-          <div class="left" style="width:${pA}%"></div>
-          <div class="right" style="width:${pB}%"></div>
-        </div>
-        <div class="battle-factor"><span>Параметры</span><span>${sA.params} vs ${sB.params}</span></div>
-        <div class="battle-factor"><span>Навыки (×0.5)</span><span>${sA.skills} vs ${sB.skills}</span></div>
-        <div class="battle-factor"><span>NP (×0.5)</span><span>${sA.np} vs ${sB.np}</span></div>
-        <div class="battle-factor"><span>Натуральные враги</span><span>+${sA.enemyBonus} vs +${sB.enemyBonus}</span></div>
-        <div class="battle-factor"><span>Классовые модификаторы</span><span>${sA.classBonus >= 0 ? '+' : ''}${sA.classBonus} vs ${sB.classBonus >= 0 ? '+' : ''}${sB.classBonus}</span></div>
-        <div class="battle-factor"><span>Итого</span><span>${sA.total.toFixed(1)} vs ${sB.total.toFixed(1)}</span></div>
-        <div class="hint" style="margin-top:10px;">Шкала: A=50, B=40, C=30, D=20, E=10, плюсы ×2/×3/×4, EX=100.</div>
-      </div>
-    `;
-  });
-  $('#battleBack').addEventListener('click', () => { renderList(); showScreen('list'); });
-  showScreen('battle');
-}
-
 /* -------------------- Статистика (без скрытых) -------------------- */
 function renderStatsScreen() {
   const sec = $('#screen-stats');
   const all = state.all;
   const totalAll = all.length;
   const hidden = all.filter(s => s.is_hidden).length;
-  const visible = all.filter(s => !s.is_hidden); // статистика только по видимым
+  const visible = all.filter(s => !s.is_hidden);
   const total = visible.length;
   const groups = new Set(visible.map(s => s.group_name).filter(Boolean));
   const withAvatar = visible.filter(s => s.art_avatar).length;
@@ -2122,13 +2189,13 @@ function renderFoldersScreen() {
   $('#newFolderBtn').addEventListener('click', async () => {
     const name = await promptDialog('Название новой папки:');
     if (!name || !name.trim()) return;
-    const folders = getFolders();
-    folders.push({ id: genFolderId(), name: name.trim(), servantIds: [] });
-    saveFolders(folders);
+    const folders2 = getFolders();
+    folders2.push({ id: genFolderId(), name: name.trim(), servantIds: [] });
+    saveFolders(folders2);
     toast('Папка создана');
     renderFoldersScreen();
   });
-  $('#foldersBack').addEventListener('click', () => { renderSettings(); showScreen('settings'); });
+  $('#foldersBack').addEventListener('click', () => { renderList(); showScreen('list'); });
   showScreen('folders');
 }
 
@@ -2246,11 +2313,8 @@ function openFolderPickScreen(folderId) {
       const folders2 = getFolders();
       const f = folders2.find(x => x.id === folderId);
       if (!f) return;
-      if (f.servantIds.includes(s.id)) {
-        f.servantIds = f.servantIds.filter(id => id !== s.id);
-      } else {
-        f.servantIds.push(s.id);
-      }
+      if (f.servantIds.includes(s.id)) f.servantIds = f.servantIds.filter(id => id !== s.id);
+      else f.servantIds.push(s.id);
       saveFolders(folders2);
       openFolderPickScreen(folderId);
     });
@@ -2260,20 +2324,197 @@ function openFolderPickScreen(folderId) {
   showScreen('folder-pick', folder.name);
 }
 
-/* -------------------- Диалог ввода строки -------------------- */
-let promptResolver = null;
-function promptDialog(text, defaultValue = '') {
-  return new Promise((resolve) => {
-    promptResolver = resolve;
-    $('#modalText').textContent = text;
-    const oldInput = $('#modalInputWrap');
-    if (oldInput) oldInput.remove();
-    const wrap = document.createElement('div');
-    wrap.id = 'modalInputWrap';
-    wrap.innerHTML = `<input type="text" id="modalInput" value="${esc(defaultValue)}" />`;
-    $('#modalText').parentElement.insertBefore(wrap, $('#modalText').nextSibling);
-    $('#modal').style.display = 'flex';
-    setTimeout(() => { const el = $('#modalInput'); el && el.focus(); }, 30);
+/* -------------------- Библиотека навыков -------------------- */
+let skillLibraryCache = [];
+
+async function renderSkillLibraryScreen() {
+  const sec = $('#screen-skill-library');
+  skillLibraryCache = await tplGetAll();
+  skillLibraryCache.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ru'));
+
+  sec.innerHTML = `
+    <div class="detail-section" style="display:flex; align-items:center; gap:10px;">
+      <div style="flex:1;">
+        <h3 style="margin:0 0 4px; color:var(--accent);">Библиотека навыков</h3>
+        <div class="hint">Шаблоны навыков для быстрого добавления в слуг.</div>
+      </div>
+      <button class="btn btn-primary" id="tplNewBtn">${getUiIconHtml('plus')} Шаблон</button>
+    </div>
+    <div class="form-row">
+      <label class="field" style="flex:1">
+        <span>Поиск</span>
+        <input type="search" id="tplSearch" placeholder="Название…" />
+      </label>
+      <label class="field" style="flex:1">
+        <span>Тип</span>
+        <select id="tplFilterKind">
+          <option value="">Все</option>
+          <option value="class">Классовые</option>
+          <option value="personal">Личные</option>
+        </select>
+      </label>
+    </div>
+    <div id="tplList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    <button class="btn btn-ghost" id="tplBack">${getUiIconHtml('back')} Назад</button>
+  `;
+
+  const renderList = () => {
+    const q = ($('#tplSearch').value || '').toLowerCase().trim();
+    const kind = $('#tplFilterKind').value;
+    const list = $('#tplList');
+    const filtered = skillLibraryCache.filter(t => {
+      if (kind && t.kind !== kind) return false;
+      if (q && !(t.name || '').toLowerCase().includes(q)) return false;
+      return true;
+    });
+    if (filtered.length === 0) {
+      list.innerHTML = '<div class="empty">Шаблонов нет. Нажмите «+ Шаблон», чтобы создать.</div>';
+      return;
+    }
+    list.innerHTML = filtered.map(t => `
+      <div class="skill-template-item" data-tpl-id="${esc(t.id)}">
+        <div class="info" data-tpl-edit="${esc(t.id)}">
+          <b>${esc(t.name)}</b>
+          <div class="desc">${esc(t.description || '')}</div>
+          <div class="meta">
+            <span class="badge ${t.kind === 'class' ? 'kind-class' : 'kind-personal'}">${t.kind === 'class' ? 'классовый' : 'личный'}</span>
+            ${t.rank ? `<span class="badge">${esc(t.rank)}</span>` : ''}
+          </div>
+        </div>
+        <button class="btn btn-danger btn-icon" data-tpl-del="${esc(t.id)}">${getUiIconHtml('trash')}</button>
+      </div>
+    `).join('');
+
+    list.querySelectorAll('[data-tpl-edit]').forEach(el => {
+      el.addEventListener('click', () => openTemplateEditor(el.dataset.tplEdit));
+    });
+    list.querySelectorAll('[data-tpl-del]').forEach(el => {
+      el.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const id = el.dataset.tplDel;
+        const t = skillLibraryCache.find(x => x.id === id);
+        const ok = await confirmDialog(`Удалить шаблон «${t ? t.name : ''}»?`, 'Удалить');
+        if (!ok) return;
+        await tplDelete(id);
+        toast('Шаблон удалён');
+        renderSkillLibraryScreen();
+      });
+    });
+  };
+
+  renderList();
+  $('#tplSearch').addEventListener('input', renderList);
+  $('#tplFilterKind').addEventListener('change', renderList);
+  $('#tplNewBtn').addEventListener('click', () => openTemplateEditor(null));
+  $('#tplBack').addEventListener('click', () => { renderSettings(); showScreen('settings'); });
+  showScreen('skill-library');
+}
+
+function openTemplateEditor(tplId) {
+  const existing = tplId ? skillLibraryCache.find(t => t.id === tplId) : null;
+  const t = existing ? { ...existing } : normalizeTemplate({ kind: 'class', name: '', description: '', rank: '' });
+  const sec = $('#screen-skill-library');
+  sec.innerHTML = `
+    <form id="tplForm" autocomplete="off">
+      <fieldset>
+        <legend>${existing ? 'Редактирование шаблона' : 'Новый шаблон'}</legend>
+        <label class="field">
+          <span class="req">Название</span>
+          <input type="text" id="tplName" value="${esc(t.name)}" required />
+        </label>
+        <label class="field">
+          <span>Тип</span>
+          <select id="tplKind">
+            <option value="class" ${t.kind === 'class' ? 'selected' : ''}>классовый</option>
+            <option value="personal" ${t.kind === 'personal' ? 'selected' : ''}>личный</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Ранг (опционально)</span>
+          <input type="text" id="tplRank" value="${esc(t.rank || '')}" placeholder="оставьте пустым, если без ранга" />
+        </label>
+        <label class="field">
+          <span>Описание</span>
+          <textarea id="tplDesc" rows="4">${esc(t.description || '')}</textarea>
+        </label>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Сохранить</button>
+          <button type="button" class="btn btn-ghost" id="tplCancel">Отмена</button>
+        </div>
+      </fieldset>
+    </form>
+  `;
+  $('#tplCancel').addEventListener('click', () => renderSkillLibraryScreen());
+  $('#tplForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = $('#tplName').value.trim();
+    if (!name) { toast('Введите название'); return; }
+    const data = normalizeTemplate({
+      id: existing ? existing.id : undefined,
+      kind: $('#tplKind').value,
+      name,
+      rank: $('#tplRank').value.trim() || null,
+      description: $('#tplDesc').value,
+    });
+    await tplPut(data);
+    toast('Шаблон сохранён');
+    renderSkillLibraryScreen();
+  });
+  showScreen('skill-library');
+}
+
+/* -------------------- Выбор шаблона из формы слуги -------------------- */
+let skillPickCache = [];
+async function openSkillLibraryPick() {
+  skillPickCache = await tplGetAll();
+  skillPickCache.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ru'));
+  $('#skillPickSearch').value = '';
+  $('#skillPickFilterKind').value = '';
+  renderSkillPickList();
+  $('#skillLibraryPickModal').style.display = 'flex';
+}
+
+function renderSkillPickList() {
+  const q = ($('#skillPickSearch').value || '').toLowerCase().trim();
+  const kind = $('#skillPickFilterKind').value;
+  const list = $('#skillPickList');
+  const filtered = skillPickCache.filter(t => {
+    if (kind && t.kind !== kind) return false;
+    if (q && !(t.name || '').toLowerCase().includes(q)) return false;
+    return true;
+  });
+  if (filtered.length === 0) {
+    list.innerHTML = '<div class="empty" style="padding:20px;">Нет подходящих шаблонов.</div>';
+    return;
+  }
+  list.innerHTML = filtered.map(t => `
+    <div class="skill-template-item">
+      <div class="info" data-pick="${esc(t.id)}">
+        <b>${esc(t.name)}</b>
+        <div class="desc">${esc(t.description || '')}</div>
+        <div class="meta">
+          <span class="badge ${t.kind === 'class' ? 'kind-class' : 'kind-personal'}">${t.kind === 'class' ? 'классовый' : 'личный'}</span>
+          ${t.rank ? `<span class="badge">${esc(t.rank)}</span>` : ''}
+        </div>
+      </div>
+    </div>
+  `).join('');
+  list.querySelectorAll('[data-pick]').forEach(el => {
+    el.addEventListener('click', () => {
+      const id = el.dataset.pick;
+      const t = skillPickCache.find(x => x.id === id);
+      const idx = state._skillPickIndex;
+      if (!t || idx == null || !state.formData || !state.formData.skills[idx]) return;
+      const sk = state.formData.skills[idx];
+      sk.name = t.name;
+      sk.kind = t.kind;
+      sk.description = t.description || '';
+      if (t.rank) sk.rank = t.rank; // ранг подставляем только если он есть в шаблоне
+      renderSkillsList();
+      saveDraft();
+      $('#skillLibraryPickModal').style.display = 'none';
+      toast('Шаблон применён');
+    });
   });
 }
 
@@ -2306,9 +2547,8 @@ function renderSettings() {
     <div class="settings-section">
       <h3>Слуги и инструменты</h3>
       <button class="btn btn-ghost" id="openStatsBtn">${getUiIconHtml('stats')} Статистика</button>
-      <button class="btn btn-ghost" id="openFoldersBtn">${getUiIconHtml('folder')} Папки</button>
+      <button class="btn btn-ghost" id="openSkillLibraryBtn">${getUiIconHtml('book')} Библиотека навыков</button>
       <button class="btn btn-ghost" id="openHiddenBtn"></button>
-      <button class="btn btn-ghost" id="openBattleFromSettings"></button>
     </div>
 
     <div class="settings-section">
@@ -2360,11 +2600,9 @@ function renderSettings() {
   $('#runNormalizeBtn').addEventListener('click', runManualNormalization);
 
   $('#openStatsBtn').addEventListener('click', renderStatsScreen);
-  $('#openFoldersBtn').addEventListener('click', renderFoldersScreen);
+  $('#openSkillLibraryBtn').addEventListener('click', renderSkillLibraryScreen);
   $('#openHiddenBtn').innerHTML = `${getUiIconHtml('hidden')} Скрытые слуги (${hiddenCount})`;
-  $('#openBattleFromSettings').innerHTML = `${getUiIconHtml('battle')} Оценщик боёв`;
   $('#openHiddenBtn').addEventListener('click', () => renderHiddenScreen());
-  $('#openBattleFromSettings').addEventListener('click', () => renderBattleScreen());
 
   $('#settingsExport').addEventListener('click', exportJSON);
   $('#settingsImport').addEventListener('click', () => $('#settingsImportFile').click());
@@ -2419,12 +2657,11 @@ function renderSettings() {
   }
 
   $('#resetSettingsBtn').addEventListener('click', async () => {
-    const ok = await confirmDialog('Сбросить все настройки (цвета, иконки, шаблоны)? База слуг не тронется.', 'Сбросить');
+    const ok = await confirmDialog('Сбросить все настройки (цвета, иконки)? База слуг и библиотека не тронутся.', 'Сбросить');
     if (!ok) return;
     localStorage.removeItem(COLORS_KEY);
     localStorage.removeItem(CLASS_ICONS_KEY);
     localStorage.removeItem(PROCESSED_ICONS_KEY);
-    localStorage.removeItem(TEMPLATES_KEY);
     localStorage.removeItem(SETTINGS_KEY);
     localStorage.removeItem(FOLDERS_KEY);
     applyColors();
@@ -2483,6 +2720,27 @@ function renderHiddenScreen() {
   showScreen('hidden');
 }
 
+/* -------------------- Таблица рангов -------------------- */
+$('#rankTableBtn').addEventListener('click', () => {
+  $('#rankTableModal').style.display = 'flex';
+});
+$('#rankTableClose').addEventListener('click', () => {
+  $('#rankTableModal').style.display = 'none';
+});
+$('#rankTableModal').addEventListener('click', (e) => {
+  if (e.target === $('#rankTableModal')) $('#rankTableModal').style.display = 'none';
+});
+
+/* -------------------- Модалка выбора шаблона -------------------- */
+$('#skillPickClose').addEventListener('click', () => {
+  $('#skillLibraryPickModal').style.display = 'none';
+});
+$('#skillLibraryPickModal').addEventListener('click', (e) => {
+  if (e.target === $('#skillLibraryPickModal')) $('#skillLibraryPickModal').style.display = 'none';
+});
+$('#skillPickSearch').addEventListener('input', renderSkillPickList);
+$('#skillPickFilterKind').addEventListener('change', renderSkillPickList);
+
 /* -------------------- Инициализация -------------------- */
 async function init() {
   $('#fabAdd').addEventListener('click', () => { state.draftChecked = false; openForm(null); });
@@ -2492,29 +2750,9 @@ async function init() {
   $('#filterTag').addEventListener('change', renderList);
   $('#sortSelect').addEventListener('change', renderList);
   $('#settingsBtn').addEventListener('click', () => { renderSettings(); showScreen('settings'); });
-  $('#openBattleBtn').addEventListener('click', () => renderBattleScreen());
   $('#randomServantBtn').addEventListener('click', pickRandomServant);
+  $('#openFoldersBtn').addEventListener('click', renderFoldersScreen);
   $('#classModalClose').addEventListener('click', () => $('#classModal').style.display = 'none');
-
-  // Обработка OK/Cancel в модалке для promptDialog (если открыт инпут)
-  $('#modalOk').addEventListener('click', () => {
-    if (promptResolver) {
-      const input = $('#modalInput');
-      const val = input ? input.value : '';
-      const oldWrap = $('#modalInputWrap');
-      if (oldWrap) oldWrap.remove();
-      promptResolver(val);
-      promptResolver = null;
-    }
-  });
-  $('#modalCancel').addEventListener('click', () => {
-    if (promptResolver) {
-      const oldWrap = $('#modalInputWrap');
-      if (oldWrap) oldWrap.remove();
-      promptResolver(null);
-      promptResolver = null;
-    }
-  });
 
   applyColors();
 
@@ -2524,10 +2762,11 @@ async function init() {
   }
 
   showScreen('list');
+  $('#rankTableBtn').innerHTML = getUiIconHtml('table');
   $('#settingsBtn').innerHTML = getUiIconHtml('settings');
   $('#fabAdd').innerHTML = getUiIconHtml('plus');
-  $('#openBattleBtn').innerHTML = `${getUiIconHtml('battle')} Оценщик боёв`;
   $('#randomServantBtn').innerHTML = `${getUiIconHtml('random')} Случайный слуга`;
+  $('#openFoldersBtn').innerHTML = `${getUiIconHtml('folder')} Папки`;
 
   try {
     await refreshAll();
@@ -2540,9 +2779,7 @@ async function init() {
   }
 
   preloadStandardIcons()
-    .then(() => {
-      refreshAllClassIcons();
-    })
+    .then(() => refreshAllClassIcons())
     .catch(err => console.warn('Иконки не предзагружены:', err));
 
   if ('serviceWorker' in navigator) {
