@@ -250,6 +250,17 @@
   .battle-factor:last-child { border-bottom: none; }
   .battle-summary { font-size: 1rem; font-weight: 700; text-align: center; }
 
+  /* Статистика */
+  .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; }
+  .stat-card .label { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; }
+  .stat-card .value { font-size: 1.5rem; font-weight: 800; color: var(--text); }
+  .stat-bar-row { display: flex; align-items: center; gap: 8px; font-size: .88rem; }
+  .stat-bar-row .name { flex: 0 0 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stat-bar-row .bar-wrap { flex: 1; height: 14px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+  .stat-bar-row .bar { height: 100%; background: var(--accent); border-radius: 999px; }
+  .stat-bar-row .count { flex: 0 0 40px; text-align: right; font-weight: 700; }
+
   @media (min-width: 720px) {
     main { padding: 20px 24px 100px; max-width: 900px; margin: 0 auto; width: 100%; }
     .list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
@@ -257,6 +268,7 @@
     .fab { right: calc(50% - 430px); }
     .art-grid { flex-direction: row; }
     .art-grid img { width: 50%; }
+    .stats-grid { grid-template-columns: repeat(4, 1fr); }
   }
   @media (min-width: 1100px) {
     .list { grid-template-columns: repeat(3, 1fr); }
@@ -301,6 +313,7 @@
   <section class="screen" id="screen-settings"></section>
   <section class="screen" id="screen-hidden"></section>
   <section class="screen" id="screen-battle"></section>
+  <section class="screen" id="screen-stats"></section>
 </main>
 
 <button class="fab hidden" id="fabAdd" title="Добавить слугу">+</button>
@@ -335,15 +348,14 @@
 
 <script>
 /* ============================================================================
-   Fate Servants DB — PWA V7.3
-   Чистая сборка: без остатков старой модалки цветов.
-   - showScreen('list') до await refreshAll()
-   - openDB() с таймаутом и onblocked
-   - Ручная нормализация, импорт/экспорт в настройках
-   - Иконки классов и UI-иконки с авто-очисткой фона
+   Fate Servants DB — PWA V8.0
+   - Статистика (отдельный экран)
+   - Экспорт одного слуги
+   - Рандом с исключением уже выпавших
+   - Остальное из V7.3
    ========================================================================== */
 
-const ICONS_VERSION = 'v21';
+const ICONS_VERSION = 'v23';
 
 const DB_NAME = 'fate_servants_db';
 const DB_VERSION = 1;
@@ -524,11 +536,15 @@ async function preloadStandardIcons() {
     const img = await loadImageWithTimeout(`icons/${latinMap[cls]}.png`);
     if (!img) return;
     try {
+      const MAX = 128;
+      const scale = Math.min(MAX / img.width, MAX / img.height, 1);
+      const w = Math.max(1, Math.round(img.width * scale));
+      const h = Math.max(1, Math.round(img.height * scale));
       const c = document.createElement('canvas');
-      c.width = img.width; c.height = img.height;
+      c.width = w; c.height = h;
       const ctx = c.getContext('2d');
-      ctx.drawImage(img, 0, 0);
-      const id = ctx.getImageData(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, w, h);
+      const id = ctx.getImageData(0, 0, w, h);
       const d = id.data;
       const th = 45;
       for (let i = 0; i < d.length; i += 4) {
@@ -572,11 +588,15 @@ async function preloadUiIcons() {
     const img = await loadImageWithTimeout(`ui/${key}.png`);
     if (!img) return;
     try {
+      const MAX = 64;
+      const scale = Math.min(MAX / img.width, MAX / img.height, 1);
+      const w = Math.max(1, Math.round(img.width * scale));
+      const h = Math.max(1, Math.round(img.height * scale));
       const c = document.createElement('canvas');
-      c.width = img.width; c.height = img.height;
+      c.width = w; c.height = h;
       const ctx = c.getContext('2d');
-      ctx.drawImage(img, 0, 0);
-      const id = ctx.getImageData(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, w, h);
+      const id = ctx.getImageData(0, 0, w, h);
       const d = id.data;
       const th = 45;
       for (let i = 0; i < d.length; i += 4) {
@@ -800,7 +820,7 @@ function matchesQuery(s, q) {
 }
 
 /* -------------------- Состояние -------------------- */
-const state = { all: [], view: 'list', currentId: null, formData: null, draftChecked: false };
+const state = { all: [], view: 'list', currentId: null, formData: null, draftChecked: false, lastRandomId: null };
 
 function showScreen(name, title = '') {
   state.view = name;
@@ -814,6 +834,7 @@ function showScreen(name, title = '') {
   else if (name === 'settings') $('#appTitle').textContent = 'Настройки';
   else if (name === 'hidden') $('#appTitle').textContent = 'Скрытые слуги';
   else if (name === 'battle') $('#appTitle').textContent = 'Оценщик боёв';
+  else if (name === 'stats') $('#appTitle').textContent = '📊 Статистика';
   $('main').scrollTop = 0;
 }
 
@@ -1146,12 +1167,16 @@ function renderDetail(s) {
       <button class="btn btn-ghost" id="btnDup">⧉ Дублировать</button>
       <button class="btn btn-danger" id="btnDelete">Удалить</button>
     </div>
-    <button class="btn btn-ghost" id="btnHideToggle">${s.is_hidden ? 'Показать на главном' : 'Скрыть с главного'}</button>
+    <div class="detail-actions">
+      <button class="btn btn-ghost" id="btnExportOne">⤓ Экспорт слуги</button>
+      <button class="btn btn-ghost" id="btnHideToggle">${s.is_hidden ? 'Показать на главном' : 'Скрыть с главного'}</button>
+    </div>
     <button class="btn btn-ghost" id="btnBack">← Назад</button>
   `;
 
   $('#btnEdit').addEventListener('click', () => openForm(s));
   $('#btnDup').addEventListener('click', () => duplicateServant(s));
+  $('#btnExportOne').addEventListener('click', () => exportOneServant(s));
   $('#btnDelete').addEventListener('click', async () => {
     const ok = await confirmDialog(`Удалить слугу «${s.name}»?`, 'Удалить');
     if (!ok) return;
@@ -1181,6 +1206,20 @@ window.openLightbox = function(src) {
   $('#lightboxModal').style.display = 'flex';
 };
 $('#lightboxModal').addEventListener('click', () => { $('#lightboxModal').style.display = 'none'; });
+
+/* -------------------- Экспорт одного слуги -------------------- */
+function exportOneServant(s) {
+  const data = normalizeServant(s);
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  const safeName = (data.name || 'servant').replace(/[^\wа-яё\-]+/gi, '_');
+  a.download = `servant_${safeName}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('Слуга экспортирован');
+}
 
 /* -------------------- Форма -------------------- */
 function openForm(existing) {
@@ -1787,8 +1826,16 @@ function pickRandomServant() {
   const filtered = getFilteredServants();
   if (filtered.length === 0) { toast('Нет слуг для выбора'); return; }
   if (filtered.length === 1) { openDetail(filtered[0].id); return; }
-  const idx = Math.floor(Math.random() * filtered.length);
-  openDetail(filtered[idx].id);
+  // Исключаем предыдущего, если вариантов >1
+  let pool = filtered;
+  if (state.lastRandomId && filtered.length > 1) {
+    const withoutLast = filtered.filter(s => s.id !== state.lastRandomId);
+    if (withoutLast.length > 0) pool = withoutLast;
+  }
+  const idx = Math.floor(Math.random() * pool.length);
+  const chosen = pool[idx];
+  state.lastRandomId = chosen.id;
+  openDetail(chosen.id);
 }
 
 /* -------------------- Оценщик боёв -------------------- */
@@ -1921,6 +1968,93 @@ function renderBattleScreen() {
   showScreen('battle');
 }
 
+/* -------------------- Статистика -------------------- */
+function renderStatsScreen() {
+  const sec = $('#screen-stats');
+  const all = state.all;
+  const total = all.length;
+  const hidden = all.filter(s => s.is_hidden).length;
+  const visible = total - hidden;
+  const groups = new Set(all.map(s => s.group_name).filter(Boolean));
+  const withAvatar = all.filter(s => s.art_avatar).length;
+  const withArts = all.filter(s => s.art_appearance_1 || s.art_appearance_2).length;
+  const withBio = all.filter(s => s.biography && s.biography.trim()).length;
+  const withNP = all.filter(s => (s.noble_phantasms || []).length > 0).length;
+  const withSkills = all.filter(s => (s.skills || []).length > 0).length;
+
+  // По классам
+  const classCounts = {};
+  STANDARD_CLASSES.forEach(c => classCounts[c] = 0);
+  const extraClassCounts = {};
+  all.forEach(s => {
+    if (!s.class) return;
+    if (STANDARD_CLASSES.includes(s.class)) classCounts[s.class]++;
+    else extraClassCounts[s.class] = (extraClassCounts[s.class] || 0) + 1;
+  });
+  const allClasses = [...STANDARD_CLASSES.map(c => [c, classCounts[c]]), ...Object.entries(extraClassCounts)];
+  const maxClassCount = Math.max(1, ...allClasses.map(([, n]) => n));
+
+  // Источники
+  const sourceCounts = {};
+  all.forEach(s => { if (s.source) sourceCounts[s.source] = (sourceCounts[s.source] || 0) + 1; });
+  const topSources = Object.entries(sourceCounts).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  const maxSourceCount = Math.max(1, ...topSources.map(([, n]) => n));
+
+  // Теги
+  const tagCounts = {};
+  all.forEach(s => (s.tags || []).forEach(t => { tagCounts[t] = (tagCounts[t] || 0) + 1; }));
+  const topTags = Object.entries(tagCounts).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  const maxTagCount = Math.max(1, ...topTags.map(([, n]) => n));
+
+  // Размер
+  const sizeKb = Math.round((JSON.stringify(all).length) / 1024);
+
+  const barRow = (name, count, max) => `
+    <div class="stat-bar-row">
+      <span class="name">${esc(name)}</span>
+      <div class="bar-wrap"><div class="bar" style="width:${Math.round((count / max) * 100)}%"></div></div>
+      <span class="count">${count}</span>
+    </div>`;
+
+  sec.innerHTML = `
+    <div class="stats-grid">
+      <div class="stat-card"><div class="label">Всего слуг</div><div class="value">${total}</div></div>
+      <div class="stat-card"><div class="label">Видимых</div><div class="value">${visible}</div></div>
+      <div class="stat-card"><div class="label">Скрытых</div><div class="value">${hidden}</div></div>
+      <div class="stat-card"><div class="label">Групп (истинных имён)</div><div class="value">${groups.size}</div></div>
+    </div>
+
+    <div class="detail-section">
+      <h3>По классам</h3>
+      ${allClasses.map(([name, n]) => barRow(name, n, maxClassCount)).join('')}
+    </div>
+
+    <div class="detail-section">
+      <h3>Топ источников</h3>
+      ${topSources.length ? topSources.map(([name, n]) => barRow(name, n, maxSourceCount)).join('') : '<div class="hint">Источники не указаны</div>'}
+    </div>
+
+    <div class="detail-section">
+      <h3>Топ тегов</h3>
+      ${topTags.length ? topTags.map(([name, n]) => barRow(name, n, maxTagCount)).join('') : '<div class="hint">Теги не указаны</div>'}
+    </div>
+
+    <div class="detail-section">
+      <h3>Заполненность</h3>
+      <div class="kv"><b>С аватаркой</b><span>${withAvatar} / ${total}</span></div>
+      <div class="kv"><b>С артами</b><span>${withArts} / ${total}</span></div>
+      <div class="kv"><b>С биографией</b><span>${withBio} / ${total}</span></div>
+      <div class="kv"><b>С навыками</b><span>${withSkills} / ${total}</span></div>
+      <div class="kv"><b>С NP</b><span>${withNP} / ${total}</span></div>
+      <div class="kv"><b>Размер базы</b><span>~${sizeKb} КБ</span></div>
+    </div>
+
+    <button class="btn btn-ghost" id="statsBack">← Назад</button>
+  `;
+  $('#statsBack').addEventListener('click', () => { renderSettings(); showScreen('settings'); });
+  showScreen('stats');
+}
+
 /* -------------------- Настройки -------------------- */
 function renderSettings() {
   const sec = $('#screen-settings');
@@ -1948,7 +2082,8 @@ function renderSettings() {
     </div>
 
     <div class="settings-section">
-      <h3>Слуги</h3>
+      <h3>Слуги и инструменты</h3>
+      <button class="btn btn-ghost" id="openStatsBtn">📊 Статистика</button>
       <button class="btn btn-ghost" id="openHiddenBtn"></button>
       <button class="btn btn-ghost" id="openBattleFromSettings"></button>
     </div>
@@ -2001,6 +2136,7 @@ function renderSettings() {
   });
   $('#runNormalizeBtn').addEventListener('click', runManualNormalization);
 
+  $('#openStatsBtn').addEventListener('click', renderStatsScreen);
   $('#openHiddenBtn').innerHTML = `${getUiIconHtml('hidden')} Скрытые слуги (${hiddenCount})`;
   $('#openBattleFromSettings').innerHTML = `${getUiIconHtml('battle')} Оценщик боёв`;
   $('#openHiddenBtn').addEventListener('click', () => renderHiddenScreen());
@@ -2145,13 +2281,11 @@ async function init() {
     localStorage.setItem('fate_icons_version', ICONS_VERSION);
   }
 
-  // 1. Мгновенно показываем экран и FAB — без await
   showScreen('list');
   $('#settingsBtn').innerHTML = getUiIconHtml('settings');
   $('#openBattleBtn').innerHTML = `${getUiIconHtml('battle')} Оценщик боёв`;
   $('#randomServantBtn').innerHTML = `${getUiIconHtml('random')} Случайный слуга`;
 
-  // 2. Затем — база
   try {
     await refreshAll();
   } catch (e) {
@@ -2162,7 +2296,6 @@ async function init() {
     renderList();
   }
 
-  // 3. Иконки — в фоне
   Promise.all([preloadStandardIcons(), preloadUiIcons()])
     .then(() => {
       $('#settingsBtn').innerHTML = getUiIconHtml('settings');
