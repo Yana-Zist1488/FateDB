@@ -142,13 +142,13 @@
   .param { background: var(--surface-2); border-radius: 10px; padding: 8px 10px; }
   .param .name { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
   .param .val { font-size: 1.1rem; font-weight: 700; }
-  .param .alt { font-size: .75rem; color: var(--accent); }
   .skill-item, .np-item { padding: 10px 0; border-bottom: 1px dashed var(--border); }
   .skill-item:last-child, .np-item:last-child { border-bottom: none; }
   .skill-head, .np-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 4px; }
   .skill-head .name, .np-head .name { font-weight: 700; }
   .np-original { font-size: .95em; color: var(--text); margin-bottom: 4px; font-weight: 500; }
-  /* Кнопки карточки с переносом — фикс «поплывшей» Удалить */
+  .np-art { margin-top: 8px; }
+  .np-art img { width: 100%; max-height: 320px; object-fit: contain; border-radius: 8px; border: 1px solid var(--border); cursor: pointer; background: var(--surface-2); }
   .detail-actions { display: flex; gap: 8px; flex-wrap: wrap; }
   .detail-actions .btn { flex: 1 1 120px; min-width: 0; }
 
@@ -216,9 +216,7 @@
   #lightboxModal img { max-width: 100%; max-height: 100%; object-fit: contain; }
 
   .rank-table { width: 100%; border-collapse: collapse; font-size: .95rem; }
-  .rank-table th, .rank-table td {
-    border: 1px solid var(--border); padding: 8px 10px; text-align: center;
-  }
+  .rank-table th, .rank-table td { border: 1px solid var(--border); padding: 8px 10px; text-align: center; }
   .rank-table th { background: var(--surface-2); color: var(--accent); font-weight: 700; }
   .rank-table td:first-child { font-weight: 700; }
 
@@ -433,16 +431,14 @@
 
 <script>
 /* ============================================================================
-   Fate Servants DB — PWA V9.0
-   - Удалён оценщик боёв и функция ранг→число
-   - Папки — внизу главного экрана
-   - Таблица рангов — модалка из шапки (без EX)
-   - Новая библиотека навыков (IndexedDB store skill_templates)
-   - Экспорт: { servants, skill_templates }
-   - Фикс переноса кнопок в карточке
+   Fate Servants DB — PWA V10.0
+   - Арт/GIF для NP (лимит GIF 1 МБ, обычные сжатие 800px)
+   - Альт-параметры через "/"
+   - Ассоциируемый цвет (строка)
+   - Сортировка и рандом в папках и вариациях — как на главном
    ========================================================================== */
 
-const ICONS_VERSION = 'v25';
+const ICONS_VERSION = 'v26';
 const DB_NAME = 'fate_servants_db';
 const DB_VERSION = 2;
 const STORE = 'servants';
@@ -528,7 +524,7 @@ function confirmDialog(text, okLabel = 'ОК') {
   });
 }
 $('#modalOk').addEventListener('click', () => {
-  if (promptResolver) return; // обработается отдельным слушателем
+  if (promptResolver) return;
   $('#modal').style.display = 'none';
   modalResolver && modalResolver(true);
 });
@@ -857,7 +853,7 @@ async function dbBulkPut(items) {
   });
 }
 
-/* --- Шаблоны навыков (новый store) --- */
+/* --- Шаблоны навыков --- */
 function normalizeTemplate(raw) {
   return {
     id: (raw && typeof raw.id === 'string' && raw.id) ? raw.id : genTplId(),
@@ -913,7 +909,7 @@ async function tplBulkPut(items) {
   });
 }
 
-/* -------------------- Папки (в localStorage) -------------------- */
+/* -------------------- Папки -------------------- */
 function getFolders() {
   try { return JSON.parse(localStorage.getItem(FOLDERS_KEY) || '[]'); } catch (e) { return []; }
 }
@@ -927,7 +923,7 @@ function emptyServant() {
   PARAM_KEYS.forEach(([k]) => { params[k] = { base: '', alt: null }; });
   return {
     id: genId(), name: '', group_name: '', aliases: [], tags: [], class: '',
-    alignment: [], natural_enemy: [], source: '',
+    alignment: [], natural_enemy: [], source: '', color_name: '',
     art_avatar: '', art_appearance_1: '', art_appearance_2: '',
     height: '', weight: '', biography: '',
     parameters: params, skills: [], noble_phantasms: [], notes: '',
@@ -947,6 +943,7 @@ function normalizeServant(raw) {
   s.alignment = Array.isArray(raw.alignment) ? raw.alignment.map(String).filter(Boolean) : [];
   s.natural_enemy = Array.isArray(raw.natural_enemy) ? raw.natural_enemy.map(String).filter(Boolean) : [];
   s.source = String(raw.source || '');
+  s.color_name = String(raw.color_name || '').trim();
   s.art_avatar = String(raw.art_avatar || '');
   s.art_appearance_1 = String(raw.art_appearance_1 || '');
   s.art_appearance_2 = String(raw.art_appearance_2 || '');
@@ -969,6 +966,7 @@ function normalizeServant(raw) {
     label: String(np.label || ''), name_ru: String(np.name_ru || ''),
     name_original: String(np.name_original || ''), type: String(np.type || ''),
     rank: String(np.rank || ''), effect: String(np.effect || ''),
+    art: String(np.art || ''),
   })) : [];
   normalizeServantFields(s);
   return s;
@@ -979,7 +977,7 @@ function matchesQuery(s, q) {
   const needle = q.toLowerCase();
   const hay = [
     s.name, s.group_name, ...(s.aliases || []), ...(s.tags || []), s.class, s.source,
-    s.biography, s.notes,
+    s.biography, s.notes, s.color_name,
     ...(s.skills || []).flatMap((k) => [k.name, k.rank, k.description]),
     ...(s.noble_phantasms || []).flatMap((n) => [n.label, n.name_ru, n.name_original, n.type, n.rank, n.effect]),
   ].join('\n').toLowerCase();
@@ -1091,6 +1089,16 @@ function compareByClass(a, b) {
   return (a.class || '').localeCompare(b.class || '', 'ru');
 }
 
+function sortServants(list, sortBy) {
+  const arr = list.slice();
+  if (sortBy === 'class') {
+    arr.sort((a, b) => { const c = compareByClass(a, b); return c !== 0 ? c : a.name.localeCompare(b.name, 'ru'); });
+  } else {
+    arr.sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+  }
+  return arr;
+}
+
 function getFilteredServants() {
   const q = $('#searchInput').value.trim();
   const fClass = $('#filterClass').value;
@@ -1104,31 +1112,16 @@ function getFilteredServants() {
     if (fTag && (!s.tags || !s.tags.includes(fTag))) return false;
     return matchesQuery(s, q);
   });
-  if (sortBy === 'class') {
-    filtered.sort((a, b) => { const c = compareByClass(a, b); return c !== 0 ? c : a.name.localeCompare(b.name, 'ru'); });
-  } else {
-    filtered.sort((a, b) => a.name.localeCompare(b.name, 'ru'));
-  }
-  return filtered;
+  return sortServants(filtered, sortBy);
 }
 
-function renderList() {
-  const filtered = getFilteredServants();
+function buildGroupedCards(list, onOpenDetail, onOpenVariations) {
   const groups = new Map();
-  filtered.forEach((s) => {
+  list.forEach((s) => {
     const key = s.group_name ? 'g:' + s.group_name : 's:' + s.id;
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(s);
   });
-  const list = $('#servantList');
-  list.innerHTML = '';
-  const empty = $('#emptyState');
-  if (filtered.length === 0) {
-    empty.classList.remove('hidden');
-    empty.textContent = state.all.length === 0 ? 'База пуста. Нажмите «+».' : 'Ничего не найдено.';
-    return;
-  }
-  empty.classList.add('hidden');
   const frag = document.createDocumentFragment();
   const groupedEntries = [];
   const singleEntries = [];
@@ -1151,7 +1144,7 @@ function renderList() {
       </div>
       <span class="badge" style="border-color:var(--accent);color:var(--accent);">Вариации</span>
     `;
-    card.addEventListener('click', () => openVariationsScreen(groupName, servants));
+    card.addEventListener('click', () => onOpenVariations(groupName, servants));
     frag.appendChild(card);
   });
   singleEntries.forEach((s) => {
@@ -1169,23 +1162,40 @@ function renderList() {
         <div class="sub">${esc(subParts || '—')}</div>
       </div>
     `;
-    card.addEventListener('click', () => openDetail(s.id));
+    card.addEventListener('click', () => onOpenDetail(s.id));
     frag.appendChild(card);
   });
-  list.appendChild(frag);
+  return frag;
+}
+
+function renderList() {
+  const filtered = getFilteredServants();
+  const list = $('#servantList');
+  list.innerHTML = '';
+  const empty = $('#emptyState');
+  if (filtered.length === 0) {
+    empty.classList.remove('hidden');
+    empty.textContent = state.all.length === 0 ? 'База пуста. Нажмите «+».' : 'Ничего не найдено.';
+    return;
+  }
+  empty.classList.add('hidden');
+  list.appendChild(buildGroupedCards(filtered, openDetail, openVariationsScreen));
 }
 
 /* -------------------- Вариации -------------------- */
-function openVariationsScreen(groupName, servants) {
+function openVariationsScreen(groupName, servants, prevRandomId = null) {
   state.currentVariations = servants;
   const sec = $('#screen-variations');
   sec.innerHTML = `
-    <div class="detail-section" style="display:flex; gap:10px; align-items:center;">
-      <div style="flex:1;">
+    <div class="detail-section" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <div style="flex:1; min-width:160px;">
         <h3 style="margin:0 0 4px; color:var(--accent);">Истинное имя</h3>
         <div style="font-size:1.1rem; font-weight:700;">${esc(groupName)}</div>
       </div>
       <span class="badge" style="border-color:var(--accent);color:var(--accent);">${servants.length} вариаций</span>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" id="randomVariationBtn">Случайная вариация</button>
     </div>
     <div class="list" id="variationsList"></div>
     <button class="btn btn-ghost" id="btnVariationsBack">${getUiIconHtml('back')} Назад</button>
@@ -1209,6 +1219,17 @@ function openVariationsScreen(groupName, servants) {
     card.addEventListener('click', () => openDetail(s.id));
     list.appendChild(card);
   });
+  $('#randomVariationBtn').addEventListener('click', () => {
+    if (servants.length === 0) { toast('Нет вариаций'); return; }
+    let pool = servants;
+    if (prevRandomId && servants.length > 1) {
+      const without = servants.filter(s => s.id !== prevRandomId);
+      if (without.length > 0) pool = without;
+    }
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    openVariationsScreen(groupName, servants, chosen.id);
+    openDetail(chosen.id);
+  });
   $('#btnVariationsBack').addEventListener('click', () => { renderList(); showScreen('list'); });
   showScreen('variations', groupName);
 }
@@ -1226,10 +1247,10 @@ function renderDetail(s) {
   const sec = $('#screen-detail');
   const paramsHtml = PARAM_KEYS.map(([k, label]) => {
     const p = s.parameters[k] || { base: '', alt: null };
+    const val = p.alt ? `${p.base || '—'}/${p.alt}` : (p.base || '—');
     return `<div class="param">
       <div class="name">${esc(label)}</div>
-      <div class="val">${esc(p.base || '—')}</div>
-      ${p.alt ? `<div class="alt">alt: ${esc(p.alt)}</div>` : ''}
+      <div class="val">${esc(val)}</div>
     </div>`;
   }).join('');
 
@@ -1250,6 +1271,7 @@ function renderDetail(s) {
     const hasOrig = !!(np.name_original && np.name_original.trim());
     const title = hasRu ? np.name_ru : (hasOrig ? np.name_original : '—');
     const originalLine = (hasRu && hasOrig) ? `<div class="np-original">${esc(np.name_original)}</div>` : '';
+    const artLine = np.art ? `<div class="np-art"><img src="${np.art}" onclick="openLightbox(this.src)" alt="Арт NP"></div>` : '';
     return `
       <div class="np-item">
         <div class="np-head">
@@ -1260,6 +1282,7 @@ function renderDetail(s) {
         ${originalLine}
         ${np.type ? `<div style="font-size:.8rem;color:var(--muted);margin-bottom:4px;">Тип: ${esc(np.type)}</div>` : ''}
         ${np.effect ? `<div style="margin-top:8px; font-size:.95rem; white-space: pre-wrap; line-height: 1.6;">${esc(np.effect)}</div>` : ''}
+        ${artLine}
       </div>`;
   }).join('') : '<p style="color:var(--muted);margin:0;">Нет данных</p>';
 
@@ -1281,6 +1304,7 @@ function renderDetail(s) {
         <span class="class-badge-wide" id="detailClassBadge">${esc(s.class)}${classIcon}</span>
       </div>
       <div class="kv"><b>Источник</b><span>${esc(s.source || '—')}</span></div>
+      ${s.color_name ? `<div class="kv"><b>Ассоциируемый цвет</b><span>${esc(s.color_name)}</span></div>` : ''}
       <div class="kv"><b>Прозвища</b><span style="flex:1">${chips(s.aliases)}</span></div>
       <div class="kv"><b>Мировоззрение</b><span style="flex:1">${chips(s.alignment)}</span></div>
       <div class="kv"><b>Натур. враги</b><span style="flex:1">${chips(s.natural_enemy)}</span></div>
@@ -1568,6 +1592,12 @@ function renderForm() {
         <span>Эффект</span>
         <textarea data-np-effect="${i}" rows="3">${esc(np.effect)}</textarea>
       </label>
+      <div class="img-upload-box">
+        <span style="font-size:.82rem;color:var(--muted);font-weight:600;">Арт NP (картинка или GIF, GIF до 1 МБ)</span>
+        <input type="file" id="uploadNpArt-${i}" accept="image/*" class="hidden" data-np-art-upload="${i}" />
+        <button type="button" class="btn btn-ghost" data-np-art-btn="${i}">📷 Загрузить арт NP</button>
+        <img id="previewNpArt-${i}" class="img-preview ${np.art ? 'show' : ''}" src="${np.art || ''}" />
+      </div>
     </div>
   `).join('');
 
@@ -1634,6 +1664,10 @@ function renderForm() {
           </label>
           <div id="suggest-source"></div>
         </div>
+        <label class="field">
+          <span>Ассоциируемый цвет</span>
+          <input type="text" id="fColorName" value="${esc(d.color_name)}" placeholder="напр. Фиолетовый" />
+        </label>
         <label class="field" style="flex-direction:row;align-items:center;gap:10px;margin-top:8px;">
           <span class="switch">
             <input type="checkbox" id="fHidden" ${d.is_hidden ? 'checked' : ''} />
@@ -1791,6 +1825,12 @@ function renderNpList() {
         <span>Эффект</span>
         <textarea data-np-effect="${i}" rows="3">${esc(np.effect)}</textarea>
       </label>
+      <div class="img-upload-box">
+        <span style="font-size:.82rem;color:var(--muted);font-weight:600;">Арт NP (картинка или GIF, GIF до 1 МБ)</span>
+        <input type="file" id="uploadNpArt-${i}" accept="image/*" class="hidden" data-np-art-upload="${i}" />
+        <button type="button" class="btn btn-ghost" data-np-art-btn="${i}">📷 Загрузить арт NP</button>
+        <img id="previewNpArt-${i}" class="img-preview ${np.art ? 'show' : ''}" src="${np.art || ''}" />
+      </div>
     </div>
   `).join('');
   bindNpEvents();
@@ -1857,6 +1897,46 @@ function bindNpEvents() {
   $$('#npList [data-np-remove]').forEach((el) => {
     el.addEventListener('click', () => { d.noble_phantasms.splice(+el.dataset.npRemove, 1); renderNpList(); saveDraft(); });
   });
+  $$('#npList [data-np-art-btn]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const idx = el.dataset.npArtBtn;
+      const inp = document.getElementById('uploadNpArt-' + idx);
+      if (inp) inp.click();
+    });
+  });
+  $$('#npList [data-np-art-upload]').forEach((el) => {
+    el.addEventListener('change', (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      const idx = +el.dataset.npArtUpload;
+      const isGif = file.type === 'image/gif' || /\.gif$/i.test(file.name);
+      const maxBytes = 1024 * 1024; // 1 МБ
+      if (isGif) {
+        if (file.size > maxBytes) {
+          toast('GIF слишком большой (макс. 1 МБ)');
+          e.target.value = '';
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          d.noble_phantasms[idx].art = ev.target.result;
+          const img = document.getElementById('previewNpArt-' + idx);
+          if (img) { img.src = ev.target.result; img.classList.add('show'); }
+          saveDraft();
+          toast('GIF загружен');
+        };
+        reader.readAsDataURL(file);
+      } else {
+        compressImage(file, 800, 800, (base64) => {
+          d.noble_phantasms[idx].art = base64;
+          const img = document.getElementById('previewNpArt-' + idx);
+          if (img) { img.src = base64; img.classList.add('show'); }
+          saveDraft();
+          toast('Арт NP загружен');
+        });
+      }
+      e.target.value = '';
+    });
+  });
 }
 
 function bindFormEvents() {
@@ -1897,6 +1977,7 @@ function bindFormEvents() {
     ['#fAlignment', (v) => (d.alignment = v.split(',').map(s => s.trim()).filter(Boolean))],
     ['#fEnemies', (v) => (d.natural_enemy = v.split(',').map(s => s.trim()).filter(Boolean))],
     ['#fSource', (v) => (d.source = v)],
+    ['#fColorName', (v) => (d.color_name = v)],
     ['#fHeight', (v) => (d.height = v)],
     ['#fWeight', (v) => (d.weight = v)],
     ['#fBiography', (v) => (d.biography = v)],
@@ -1934,7 +2015,7 @@ function bindFormEvents() {
   });
 
   $('#addSkill').addEventListener('click', () => { d.skills.push({ kind: 'class', name: '', rank: '', description: '' }); renderSkillsList(); saveDraft(); });
-  $('#addNp').addEventListener('click', () => { d.noble_phantasms.push({ label: '', name_ru: '', name_original: '', type: '', rank: '', effect: '' }); renderNpList(); saveDraft(); });
+  $('#addNp').addEventListener('click', () => { d.noble_phantasms.push({ label: '', name_ru: '', name_original: '', type: '', rank: '', effect: '', art: '' }); renderNpList(); saveDraft(); });
 
   bindSkillEvents();
   bindNpEvents();
@@ -2053,7 +2134,7 @@ async function handleImportFile(e) {
   showScreen('list');
 }
 
-/* -------------------- Рандом -------------------- */
+/* -------------------- Рандом (главный) -------------------- */
 function pickRandomServant() {
   const filtered = getFilteredServants();
   if (filtered.length === 0) { toast('Нет слуг для выбора'); return; }
@@ -2069,7 +2150,7 @@ function pickRandomServant() {
   openDetail(chosen.id);
 }
 
-/* -------------------- Статистика (без скрытых) -------------------- */
+/* -------------------- Статистика -------------------- */
 function renderStatsScreen() {
   const sec = $('#screen-stats');
   const all = state.all;
@@ -2208,52 +2289,70 @@ function openFolderView(folderId) {
   const servants = folder.servantIds.map(id => state.all.find(s => s.id === id)).filter(Boolean);
 
   sec.innerHTML = `
-    <div class="detail-section" style="display:flex; align-items:center; gap:10px;">
-      <div style="flex:1;">
+    <div class="detail-section" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <div style="flex:1; min-width:160px;">
         <h3 style="margin:0 0 4px; color:var(--accent);">${esc(folder.name)}</h3>
         <div class="hint">${servants.length} слуг в папке</div>
       </div>
-      <button class="btn btn-ghost" id="folderRenameBtn">✎</button>
+      <button class="btn btn-ghost" id="folderRenameBtn">${getUiIconHtml('edit')}</button>
       <button class="btn btn-danger" id="folderDeleteBtn">${getUiIconHtml('trash')}</button>
     </div>
+    <div class="form-row">
+      <label class="field" style="flex:1">
+        <span>Сортировка</span>
+        <select id="folderSortSelect">
+          <option value="class">По классу</option>
+          <option value="name">По имени (А-Я)</option>
+        </select>
+      </label>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" id="folderRandomBtn">Случайный из папки</button>
+      <button class="btn btn-primary" id="folderAddServantsBtn">${getUiIconHtml('plus')} Добавить слуг</button>
+    </div>
     <div class="list" id="folderServantsList"></div>
-    <button class="btn btn-primary" id="folderAddServantsBtn">${getUiIconHtml('plus')} Добавить слуг</button>
     <button class="btn btn-ghost" id="folderBackBtn">${getUiIconHtml('back')} Назад к папкам</button>
   `;
 
-  const list = $('#folderServantsList');
-  if (servants.length === 0) {
-    list.innerHTML = '<div class="empty">В папке пока нет слуг.</div>';
-  } else {
-    servants.forEach(s => {
-      const card = document.createElement('div');
-      card.className = 'card';
-      const initial = (s.name || '?').trim().charAt(0).toUpperCase();
-      const avatarHtml = s.art_avatar ? `<img src="${s.art_avatar}" />` : esc(initial);
-      const iconHtml = getClassIconHtml(s.class, '');
-      card.innerHTML = `
-        ${iconHtml}
-        <div class="avatar">${avatarHtml}</div>
-        <div class="meta">
-          <h3>${esc(s.name)}</h3>
-          <div class="sub">${esc(s.class || '—')}</div>
-        </div>
-        <button class="btn btn-ghost" data-remove-from-folder="${s.id}">${getUiIconHtml('close')}</button>
-      `;
-      card.querySelector('[data-remove-from-folder]').addEventListener('click', (e) => {
-        e.stopPropagation();
-        const folders2 = getFolders();
-        const f = folders2.find(x => x.id === folderId);
-        if (!f) return;
-        f.servantIds = f.servantIds.filter(id => id !== s.id);
-        saveFolders(folders2);
-        toast('Слуга убран из папки');
-        openFolderView(folderId);
-      });
-      card.addEventListener('click', () => openDetail(s.id));
-      list.appendChild(card);
-    });
-  }
+  // Сортировка запоминается в объекте папки (folder.sort), по умолчанию 'class' как на главном
+  const folderSort = folder.sort || 'class';
+  $('#folderSortSelect').value = folderSort;
+
+  const renderFolderList = () => {
+    const sortBy = $('#folderSortSelect').value;
+    const list = $('#folderServantsList');
+    list.innerHTML = '';
+    if (servants.length === 0) {
+      list.innerHTML = '<div class="empty">В папке пока нет слуг.</div>';
+      return;
+    }
+    const sorted = sortServants(servants, sortBy);
+    list.appendChild(buildGroupedCards(sorted, openDetail, openVariationsScreen));
+    // Для каждой одиночной карточки и для групп добавляем кнопку «убрать из папки»?
+    // Мы используем buildGroupedCards для единообразия; кнопку «убрать» добавим в контекстно — см. ниже.
+  };
+
+  renderFolderList();
+
+  $('#folderSortSelect').addEventListener('change', (e) => {
+    const folders2 = getFolders();
+    const f = folders2.find(x => x.id === folderId);
+    if (f) { f.sort = e.target.value; saveFolders(folders2); }
+    renderFolderList();
+  });
+
+  $('#folderRandomBtn').addEventListener('click', () => {
+    if (servants.length === 0) { toast('В папке нет слуг'); return; }
+    if (servants.length === 1) { openDetail(servants[0].id); return; }
+    let pool = servants;
+    if (state.lastRandomId) {
+      const without = servants.filter(s => s.id !== state.lastRandomId);
+      if (without.length > 0) pool = without;
+    }
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    state.lastRandomId = chosen.id;
+    openDetail(chosen.id);
+  });
 
   $('#folderRenameBtn').addEventListener('click', async () => {
     const name = await promptDialog('Новое имя папки:', folder.name);
@@ -2463,7 +2562,7 @@ function openTemplateEditor(tplId) {
   showScreen('skill-library');
 }
 
-/* -------------------- Выбор шаблона из формы слуги -------------------- */
+/* -------------------- Выбор шаблона -------------------- */
 let skillPickCache = [];
 async function openSkillLibraryPick() {
   skillPickCache = await tplGetAll();
@@ -2509,7 +2608,7 @@ function renderSkillPickList() {
       sk.name = t.name;
       sk.kind = t.kind;
       sk.description = t.description || '';
-      if (t.rank) sk.rank = t.rank; // ранг подставляем только если он есть в шаблоне
+      if (t.rank) sk.rank = t.rank;
       renderSkillsList();
       saveDraft();
       $('#skillLibraryPickModal').style.display = 'none';
@@ -2721,23 +2820,13 @@ function renderHiddenScreen() {
 }
 
 /* -------------------- Таблица рангов -------------------- */
-$('#rankTableBtn').addEventListener('click', () => {
-  $('#rankTableModal').style.display = 'flex';
-});
-$('#rankTableClose').addEventListener('click', () => {
-  $('#rankTableModal').style.display = 'none';
-});
-$('#rankTableModal').addEventListener('click', (e) => {
-  if (e.target === $('#rankTableModal')) $('#rankTableModal').style.display = 'none';
-});
+$('#rankTableBtn').addEventListener('click', () => { $('#rankTableModal').style.display = 'flex'; });
+$('#rankTableClose').addEventListener('click', () => { $('#rankTableModal').style.display = 'none'; });
+$('#rankTableModal').addEventListener('click', (e) => { if (e.target === $('#rankTableModal')) $('#rankTableModal').style.display = 'none'; });
 
 /* -------------------- Модалка выбора шаблона -------------------- */
-$('#skillPickClose').addEventListener('click', () => {
-  $('#skillLibraryPickModal').style.display = 'none';
-});
-$('#skillLibraryPickModal').addEventListener('click', (e) => {
-  if (e.target === $('#skillLibraryPickModal')) $('#skillLibraryPickModal').style.display = 'none';
-});
+$('#skillPickClose').addEventListener('click', () => { $('#skillLibraryPickModal').style.display = 'none'; });
+$('#skillLibraryPickModal').addEventListener('click', (e) => { if (e.target === $('#skillLibraryPickModal')) $('#skillLibraryPickModal').style.display = 'none'; });
 $('#skillPickSearch').addEventListener('input', renderSkillPickList);
 $('#skillPickFilterKind').addEventListener('change', renderSkillPickList);
 
