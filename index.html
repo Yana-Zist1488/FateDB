@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#0f1115" />
-<title>Fate Servants DB</title>
+<title>Throne of Heroes</title>
 <link rel="manifest" href="manifest.json" />
 <style>
   :root {
@@ -12,6 +12,8 @@
     --border: #2a2f3a; --text: #e6e8ee; --muted: #9aa3b2;
     --accent: #c9a227; --accent-2: #7c5cff; --danger: #e05252; --ok: #3fbf7f;
     --radius: 14px; --shadow: 0 4px 14px rgba(0,0,0,.35); --tap: 44px;
+    --wallpaper-opacity: 0.35;
+    --wallpaper-blur: 3px;
     font-size: 16px;
   }
   :root.light {
@@ -25,6 +27,28 @@
     margin: 0; background: var(--bg); color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     display: flex; flex-direction: column; overflow: hidden;
+    position: relative;
+  }
+  /* Обои: фон через ::before, тёмный оверлей поверх */
+  body.wallpaper-on::before {
+    content: "";
+    position: fixed; inset: 0;
+    background-image: var(--wallpaper-url, none);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    filter: blur(var(--wallpaper-blur));
+    opacity: var(--wallpaper-opacity);
+    z-index: -2;
+    pointer-events: none;
+    transform: scale(1.02);
+  }
+  body.wallpaper-on::after {
+    content: "";
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.35);
+    z-index: -1;
+    pointer-events: none;
   }
   header.topbar {
     display: flex; align-items: center; gap: 8px;
@@ -323,6 +347,12 @@
   .skill-template-item .info .desc { font-size: .82rem; color: var(--muted); white-space: pre-wrap; }
   .skill-template-item .info .meta { font-size: .75rem; color: var(--muted); margin-top: 4px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
+  .wallpaper-preview {
+    width: 100%; max-height: 140px; object-fit: cover; border-radius: 10px;
+    border: 1px solid var(--border); display: none;
+  }
+  .wallpaper-preview.show { display: block; }
+
   @media (min-width: 720px) {
     main { padding: 20px 24px 100px; max-width: 900px; margin: 0 auto; width: 100%; }
     .list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
@@ -340,7 +370,7 @@
 <body>
 
 <header class="topbar">
-  <h1 id="appTitle">Fate Servants DB</h1>
+  <h1 id="appTitle">Throne of Heroes</h1>
   <div class="spacer"></div>
   <button class="btn-icon btn-ghost" id="rankTableBtn" title="Таблица рангов"></button>
   <button class="btn-icon btn-ghost" id="settingsBtn" title="Настройки"></button>
@@ -417,7 +447,7 @@
     <h3 style="margin: 0; color: var(--accent);">Значения рангов</h3>
     <table class="rank-table">
       <thead>
-        <tr><th>Rank</th><th>Value</th><th>+</th><th>++</th><th>+++</th></tr>
+        <tr><th>Ранг</th><th>Значение</th><th>+</th><th>++</th><th>+++</th></tr>
       </thead>
       <tbody>
         <tr><td>A</td><td>50</td><td>100</td><td>150</td><td>200</td></tr>
@@ -458,15 +488,13 @@
 
 <script>
 /* ============================================================================
-   Fate Servants DB — PWA V10.2
-   - NP: произвольное число артов (image/video), видео до 10 МБ
-   - Порядок: заголовок → оригинал → тип → арты → эффект
-   - Скрытый атрибут (Земля/Небеса/Человек/Звезда + Другое), поиск, статистика
-   - Альт-параметры через "/", ассоциируемый цвет
-   - GIF не поддерживается
+   Throne of Heroes — PWA V11
+   - Переименование
+   - Кастомные обои (localStorage, затемнение/размытие, превью)
+   - Остальное из V10.2
    ========================================================================== */
 
-const ICONS_VERSION = 'v27';
+const ICONS_VERSION = 'v30';
 const DB_NAME = 'fate_servants_db';
 const DB_VERSION = 2;
 const STORE = 'servants';
@@ -477,12 +505,15 @@ const PROCESSED_ICONS_KEY = 'fate_processed_class_icons';
 const SETTINGS_KEY = 'fate_settings';
 const COLORS_KEY = 'color_settings';
 const FOLDERS_KEY = 'fate_folders';
+const WALLPAPER_KEY = 'fate_wallpaper';
+const WALLPAPER_SETTINGS_KEY = 'fate_wallpaper_settings';
 
 const STANDARD_CLASSES = ['Сейбер', 'Арчер', 'Лансер', 'Райдер', 'Кастер', 'Ассасин', 'Берсеркер'];
 const EXTRA_CLASS_LABEL = 'Экстра-класс';
 const HIDDEN_ATTRS = ['Земля', 'Небеса', 'Человек', 'Звезда'];
 const HIDDEN_ATTR_OTHER = 'Другое';
 const VIDEO_MAX_BYTES = 10 * 1024 * 1024; // 10 МБ
+const WALLPAPER_MAX_BYTES = 3 * 1024 * 1024; // 3 МБ исходник
 
 const PARAM_KEYS = [
   ['strength', 'Сила'], ['endurance', 'Выносливость'], ['agility', 'Ловкость'],
@@ -526,6 +557,7 @@ const UI_ICONS_SVG = {
   table: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>`,
   book: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
   save: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>`,
+  image: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`,
 };
 
 /* -------------------- Утилиты -------------------- */
@@ -610,6 +642,30 @@ function applyColors() {
   if (settings.accent) document.documentElement.style.setProperty('--accent', settings.accent);
   if (settings.accent2) document.documentElement.style.setProperty('--accent-2', settings.accent2);
   if (settings.ok) document.documentElement.style.setProperty('--ok', settings.ok);
+}
+
+/* -------------------- Обои -------------------- */
+function getWallpaperSettings() {
+  try { return JSON.parse(localStorage.getItem(WALLPAPER_SETTINGS_KEY) || '{}'); } catch (e) { return {}; }
+}
+function saveWallpaperSettings(obj) {
+  localStorage.setItem(WALLPAPER_SETTINGS_KEY, JSON.stringify(obj));
+}
+function applyWallpaper() {
+  const url = localStorage.getItem(WALLPAPER_KEY);
+  const ws = getWallpaperSettings();
+  const opacity = (typeof ws.opacity === 'number') ? ws.opacity : 0.35;
+  const blur = (typeof ws.blur === 'number') ? ws.blur : 3;
+  const enabled = ws.enabled !== false;
+  document.documentElement.style.setProperty('--wallpaper-opacity', String(opacity));
+  document.documentElement.style.setProperty('--wallpaper-blur', blur + 'px');
+  if (url && enabled) {
+    document.documentElement.style.setProperty('--wallpaper-url', `url("${url}")`);
+    document.body.classList.add('wallpaper-on');
+  } else {
+    document.documentElement.style.removeProperty('--wallpaper-url');
+    document.body.classList.remove('wallpaper-on');
+  }
 }
 
 /* -------------------- Тема -------------------- */
@@ -765,7 +821,7 @@ function showClassModal(className) {
 }
 
 /* -------------------- Сжатие и очистка -------------------- */
-function compressImage(file, maxWidth, maxHeight, callback) {
+function compressImage(file, maxWidth, maxHeight, callback, quality = 0.8) {
   const reader = new FileReader();
   reader.onload = (e) => {
     const img = new Image();
@@ -776,7 +832,7 @@ function compressImage(file, maxWidth, maxHeight, callback) {
       const canvas = document.createElement('canvas');
       canvas.width = width; canvas.height = height;
       canvas.getContext('2d').drawImage(img, 0, 0, width, height);
-      callback(canvas.toDataURL('image/jpeg', 0.8));
+      callback(canvas.toDataURL('image/jpeg', quality));
     };
     img.src = e.target.result;
   };
@@ -1041,7 +1097,7 @@ function showScreen(name, title = '') {
   $$('.screen').forEach((el) => el.classList.remove('active'));
   $('#screen-' + name).classList.add('active');
   $('#fabAdd').classList.toggle('hidden', name !== 'list');
-  if (name === 'list') $('#appTitle').textContent = 'Fate Servants DB';
+  if (name === 'list') $('#appTitle').textContent = 'Throne of Heroes';
   else if (name === 'detail') $('#appTitle').textContent = title || 'Слуга';
   else if (name === 'form') $('#appTitle').textContent = title ? `Ред.: ${title}` : 'Редактирование';
   else if (name === 'variations') $('#appTitle').textContent = title || 'Вариации';
@@ -2155,7 +2211,6 @@ function bindFormEvents() {
     e.preventDefault();
     d.name = $('#fName').value.trim();
     d.class = classSelect.value === EXTRA_CLASS_LABEL ? extraInput.value.trim() : classSelect.value;
-    // финальный hidden_attribute
     d.hidden_attribute = attrSelect.value === HIDDEN_ATTR_OTHER ? attrExtra.value.trim() : attrSelect.value;
     if (!d.name) { toast('Укажите имя'); $('#fName').focus(); return; }
     if (!d.class) { toast('Выберите класс'); return; }
@@ -2302,7 +2357,6 @@ function renderStatsScreen() {
   const allClasses = [...STANDARD_CLASSES.map(c => [c, classCounts[c]]), ...Object.entries(extraClassCounts)];
   const maxClassCount = Math.max(1, ...allClasses.map(([, n]) => n));
 
-  // Скрытый атрибут
   const attrCounts = {};
   visible.forEach(s => {
     const a = s.hidden_attribute || 'Не указан';
@@ -2759,12 +2813,46 @@ function renderSettings() {
   const sec = $('#screen-settings');
   const hiddenCount = state.all.filter(s => s.is_hidden).length;
   const autoNorm = isAutoNormalize();
+  const wp = localStorage.getItem(WALLPAPER_KEY) || '';
+  const ws = getWallpaperSettings();
+  const wpEnabled = ws.enabled !== false;
+  const wpOpacity = (typeof ws.opacity === 'number') ? ws.opacity : 0.35;
+  const wpBlur = (typeof ws.blur === 'number') ? ws.blur : 3;
+
   sec.innerHTML = `
     <div class="settings-section">
       <h3>Цвета</h3>
       <div class="color-row"><span style="flex:1">Главный акцент</span><input type="color" id="colorAccent" value="#c9a227"></div>
       <div class="color-row"><span style="flex:1">Классовые навыки</span><input type="color" id="colorClassSkill" value="#7c5cff"></div>
       <div class="color-row"><span style="flex:1">Личные навыки</span><input type="color" id="colorPersonalSkill" value="#3fbf7f"></div>
+    </div>
+
+    <div class="settings-section">
+      <h3>Обои</h3>
+      <label class="field" style="flex-direction:row;align-items:center;gap:10px;">
+        <span class="switch">
+          <input type="checkbox" id="wpEnabled" ${wpEnabled ? 'checked' : ''} ${wp ? '' : 'disabled'} />
+          <span class="slider"></span>
+        </span>
+        <span>Показывать обои</span>
+      </label>
+      <img id="wpPreview" class="wallpaper-preview ${wp ? 'show' : ''}" src="${wp || ''}" alt="Превью обоев" />
+      <input type="file" id="wpFile" accept="image/*" class="hidden" />
+      <div class="settings-btn-row">
+        <button class="btn btn-ghost" id="wpUploadBtn">${getUiIconHtml('image')} Загрузить обои</button>
+        <button class="btn btn-danger" id="wpRemoveBtn" ${wp ? '' : 'disabled'}>Удалить обои</button>
+      </div>
+      <div class="hint">Исходник до 3 МБ, сжимается до 1280px (JPEG).</div>
+      <div class="form-row">
+        <label class="field" style="flex:1">
+          <span>Затемнение (${Math.round(wpOpacity * 100)}%)</span>
+          <input type="range" id="wpOpacity" min="0" max="90" step="1" value="${Math.round(wpOpacity * 100)}" />
+        </label>
+        <label class="field" style="flex:1">
+          <span>Размытие (${wpBlur}px)</span>
+          <input type="range" id="wpBlur" min="0" max="20" step="1" value="${wpBlur}" />
+        </label>
+      </div>
     </div>
 
     <div class="settings-section">
@@ -2829,6 +2917,73 @@ function renderSettings() {
   $('#colorClassSkill').addEventListener('input', saveColors);
   $('#colorPersonalSkill').addEventListener('input', saveColors);
 
+  // Обои
+  const wpEnabledInput = $('#wpEnabled');
+  const wpUploadBtn = $('#wpUploadBtn');
+  const wpRemoveBtn = $('#wpRemoveBtn');
+  const wpFile = $('#wpFile');
+  const wpPreview = $('#wpPreview');
+  const wpOpacityInput = $('#wpOpacity');
+  const wpBlurInput = $('#wpBlur');
+
+  wpUploadBtn.addEventListener('click', () => wpFile.click());
+  wpFile.addEventListener('change', (e) => {
+    const file = e.target.files[0]; if (!file) return;
+    if (file.size > WALLPAPER_MAX_BYTES) {
+      toast('Файл слишком большой (макс. 3 МБ)');
+      e.target.value = '';
+      return;
+    }
+    compressImage(file, 1280, 1280, (base64) => {
+      try {
+        localStorage.setItem(WALLPAPER_KEY, base64);
+      } catch (err) {
+        toast('Не удалось сохранить обои (переполнение памяти)');
+        return;
+      }
+      const ws2 = getWallpaperSettings();
+      ws2.enabled = true;
+      saveWallpaperSettings(ws2);
+      applyWallpaper();
+      toast('Обои загружены');
+      renderSettings();
+    }, 0.75);
+    e.target.value = '';
+  });
+
+  wpRemoveBtn.addEventListener('click', () => {
+    localStorage.removeItem(WALLPAPER_KEY);
+    applyWallpaper();
+    toast('Обои удалены');
+    renderSettings();
+  });
+
+  wpEnabledInput.addEventListener('change', (e) => {
+    const ws2 = getWallpaperSettings();
+    ws2.enabled = e.target.checked;
+    saveWallpaperSettings(ws2);
+    applyWallpaper();
+  });
+
+  wpOpacityInput.addEventListener('input', (e) => {
+    const v = Number(e.target.value) / 100;
+    const ws2 = getWallpaperSettings();
+    ws2.opacity = v;
+    saveWallpaperSettings(ws2);
+    applyWallpaper();
+    e.target.closest('label').querySelector('span').textContent = `Затемнение (${e.target.value}%)`;
+  });
+
+  wpBlurInput.addEventListener('input', (e) => {
+    const v = Number(e.target.value);
+    const ws2 = getWallpaperSettings();
+    ws2.blur = v;
+    saveWallpaperSettings(ws2);
+    applyWallpaper();
+    e.target.closest('label').querySelector('span').textContent = `Размытие (${v}px)`;
+  });
+
+  // Нормализация
   $('#autoNormalizeToggle').addEventListener('change', (e) => {
     setAutoNormalize(e.target.checked);
     toast(e.target.checked ? 'Автонормализация включена' : 'Автонормализация выключена');
@@ -2893,14 +3048,17 @@ function renderSettings() {
   }
 
   $('#resetSettingsBtn').addEventListener('click', async () => {
-    const ok = await confirmDialog('Сбросить все настройки (цвета, иконки)? База слуг и библиотека не тронутся.', 'Сбросить');
+    const ok = await confirmDialog('Сбросить все настройки (цвета, иконки, обои, папки)? База слуг и библиотека не тронутся.', 'Сбросить');
     if (!ok) return;
     localStorage.removeItem(COLORS_KEY);
     localStorage.removeItem(CLASS_ICONS_KEY);
     localStorage.removeItem(PROCESSED_ICONS_KEY);
     localStorage.removeItem(SETTINGS_KEY);
     localStorage.removeItem(FOLDERS_KEY);
+    localStorage.removeItem(WALLPAPER_KEY);
+    localStorage.removeItem(WALLPAPER_SETTINGS_KEY);
     applyColors();
+    applyWallpaper();
     toast('Настройки сброшены');
     renderSettings();
   });
@@ -2981,6 +3139,7 @@ async function init() {
   $('#classModalClose').addEventListener('click', () => $('#classModal').style.display = 'none');
 
   applyColors();
+  applyWallpaper();
 
   if (localStorage.getItem('fate_icons_version') !== ICONS_VERSION) {
     localStorage.removeItem(PROCESSED_ICONS_KEY);
